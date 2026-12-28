@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { tracks } from "../data/music";
 
 const STATE_KEY = "manmoy_portfolio_music_v1";
-const PROMPT_KEY = "manmoy_portfolio_sound_prompt_v1";
 const PROMPT_DELAY_MS = 700;
 const PROMPT_FALLBACK_MS = 3400;
 
@@ -34,22 +33,6 @@ function readSavedState() {
   }
 }
 
-function hasSeenPrompt() {
-  try {
-    return localStorage.getItem(PROMPT_KEY) === "seen";
-  } catch {
-    return false;
-  }
-}
-
-function markPromptSeen() {
-  try {
-    localStorage.setItem(PROMPT_KEY, "seen");
-  } catch {
-    /* ignore */
-  }
-}
-
 export default function MusicPlayer() {
   const [saved] = useState(readSavedState);
   const [trackIndex, setTrackIndex] = useState(saved.trackIndex);
@@ -60,8 +43,9 @@ export default function MusicPlayer() {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(saved.volume);
   const [muted, setMuted] = useState(saved.muted);
+  // Shown after every page load / refresh, then dismissed for this session.
   const [promptVisible, setPromptVisible] = useState(false);
-  const [promptDone, setPromptDone] = useState(hasSeenPrompt);
+  const [promptDone, setPromptDone] = useState(false);
 
   const audioRef = useRef(null);
   const trackIndexRef = useRef(trackIndex);
@@ -212,14 +196,12 @@ export default function MusicPlayer() {
   };
 
   const handlePromptPlay = () => {
-    markPromptSeen();
     setPromptVisible(false);
     setPromptDone(true);
     playIndex(trackIndexRef.current);
   };
 
   const dismissPrompt = () => {
-    markPromptSeen();
     setPromptVisible(false);
     setPromptDone(true);
   };
