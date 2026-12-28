@@ -12,12 +12,14 @@ export default function Intro({ onCopyEmail }) {
             <span>Mondal</span>
           </h1>
 
-          <p className="hero-discipline">
-            <span className="dash" aria-hidden="true">—</span>
-            Backend &amp; AI Agent Developer
-          </p>
+          <div className="hero-discipline-block">
+            <p className="hero-discipline">
+              <span className="dash" aria-hidden="true">—</span>
+              Backend &amp; AI Agent Developer
+            </p>
 
-          <span className="hero-divider" aria-hidden="true" />
+            <span className="hero-divider" aria-hidden="true" />
+          </div>
 
           <p className="intro-bio">
             I build <span className="bio-hl">backend systems</span>,{" "}
