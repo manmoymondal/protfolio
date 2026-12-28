@@ -20,6 +20,8 @@ html.theme-dark {
   --shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.75);
   --glow-accent: rgba(224, 79, 51, 0.08);
   --glow-soft: rgba(234, 230, 223, 0.03);
+  --gutter-edge: rgba(0, 0, 0, 0.42);
+  --gutter-mid: rgba(0, 0, 0, 0.17);
 
   --heat-0: #222220;
   --heat-1: #42221b;
@@ -61,6 +63,8 @@ html.theme-light {
   --shadow: 0 28px 60px -28px rgba(60, 45, 30, 0.3);
   --glow-accent: rgba(204, 68, 41, 0.07);
   --glow-soft: rgba(255, 255, 255, 0.5);
+  --gutter-edge: rgba(92, 72, 46, 0.16);
+  --gutter-mid: rgba(92, 72, 46, 0.06);
 
   --heat-0: #d5cec1;
   --heat-1: #e2c2b3;
@@ -204,6 +208,80 @@ body.bg-3d-off .bg-3d-canvas {
 main {
   position: relative;
   z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Page frame — rails, marginal notes, gutter shading (wide screens only)
+   -------------------------------------------------------------------------- */
+.page-rails {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .page-rails {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      var(--gutter-edge) 0,
+      var(--gutter-mid) calc(50% - var(--content-max) / 2 - 120px),
+      transparent calc(50% - var(--content-max) / 2 - 36px),
+      transparent calc(50% + var(--content-max) / 2 + 36px),
+      var(--gutter-mid) calc(50% + var(--content-max) / 2 + 120px),
+      var(--gutter-edge) 100%
+    );
+  }
+
+  .page-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(
+      180deg,
+      transparent 0,
+      var(--rule-strong) 120px,
+      var(--rule-strong) calc(100% - 96px),
+      transparent 100%
+    );
+    opacity: 0.55;
+  }
+
+  .page-rail-left {
+    left: calc(50% - var(--content-max) / 2 - 36px);
+  }
+
+  .page-rail-right {
+    right: calc(50% - var(--content-max) / 2 - 36px);
+  }
+
+  .page-margin-note {
+    position: absolute;
+    top: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.24em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    opacity: 0.78;
+  }
+
+  .page-margin-note-left {
+    left: calc(50% - var(--content-max) / 2 - 36px - 24px);
+    writing-mode: vertical-rl;
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  .page-margin-note-right {
+    right: calc(50% - var(--content-max) / 2 - 36px - 24px);
+    writing-mode: vertical-rl;
+    transform: translateY(-50%);
+  }
 }
 
 /* --------------------------------------------------------------------------

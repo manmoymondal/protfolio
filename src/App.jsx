@@ -160,6 +160,17 @@ function Portfolio() {
       <Canvas3D mode={bgMode} />
       <Preloader />
 
+      <div className="page-rails" aria-hidden="true">
+        <span className="page-rail page-rail-left" />
+        <span className="page-rail page-rail-right" />
+        <span className="page-margin-note page-margin-note-left">
+          Manmoy Mondal — Portfolio
+        </span>
+        <span className="page-margin-note page-margin-note-right">
+          Kolkata · West Bengal · UTC+5:30
+        </span>
+      </div>
+
       <Topbar onPaletteToggle={() => setPaletteOpen((prev) => !prev)} />
 
       <main>
