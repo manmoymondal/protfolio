@@ -1,0 +1,196 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ThemeProvider, useTheme } from "./components/ThemeProvider";
+import GrainOverlay from "./components/GrainOverlay";
+import Canvas3D from "./components/Canvas3D";
+import Topbar from "./components/Topbar";
+import Intro from "./components/Intro";
+import Stack from "./components/Stack";
+import Projects from "./components/Projects";
+import Activity from "./components/Activity";
+import Contact from "./components/Contact";
+import Toast from "./components/Toast";
+import BG3DToggle from "./components/BG3DToggle";
+import CommandPalette from "./components/CommandPalette";
+import Dock from "./components/Dock";
+import { EMAIL } from "./data/projects";
+import { sections } from "./data/sections";
+
+const BG_MODES = ["ON", "LOW", "OFF"];
+
+function getInitialBgMode() {
+  if (typeof window === "undefined") return "ON";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "OFF";
+  const memory = navigator.deviceMemory;
+  if (typeof memory === "number" && memory <= 4) return "LOW";
+  return "ON";
+}
+
+function Portfolio() {
+  const { theme, toggle: toggleTheme } = useTheme();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [bgMode, setBgMode] = useState(getInitialBgMode);
+  const [toast, setToast] = useState({ visible: false, message: "" });
+
+  const toastTimer = useRef(null);
+
+  useEffect(() => {
+    document.body.classList.toggle("bg-3d-low", bgMode === "LOW");
+    document.body.classList.toggle("bg-3d-off", bgMode === "OFF");
+  }, [bgMode]);
+
+  useEffect(
+    () => () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    },
+    []
+  );
+
+  const showToast = useCallback((message) => {
+    setToast({ visible: true, message });
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => {
+      setToast((prev) => ({ ...prev, visible: false }));
+    }, 2200);
+  }, []);
+
+  const copyEmail = useCallback(async () => {
+    let copied = false;
+
+    // Preferred: async Clipboard API (available on https / localhost)
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(EMAIL);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    // Fallback: hidden textarea + execCommand for older / non-secure contexts
+    if (!copied) {
+      try {
+        const field = document.createElement("textarea");
+        field.value = EMAIL;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.top = "0";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.focus();
+        field.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(field);
+      } catch {
+        copied = false;
+      }
+    }
+
+    showToast(copied ? `Copied — ${EMAIL}` : `Copy failed — ${EMAIL}`);
+  }, [showToast]);
+
+  // Global ⌘K / Ctrl+K opens the command palette
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const cycleBg = useCallback(() => {
+    setBgMode((prev) => BG_MODES[(BG_MODES.indexOf(prev) + 1) % BG_MODES.length]);
+  }, []);
+
+  const scrollToSection = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+
+  const commands = [
+    ...sections.map((section) => ({
+      id: `go-${section.id}`,
+      label: `Go to ${section.label}`,
+      hint: section.num,
+      action: () => scrollToSection(section.id),
+    })),
+    {
+      id: "theme",
+      label:
+        theme === "dark"
+          ? "Switch to parchment (light) theme"
+          : "Switch to obsidian (dark) theme",
+      hint: "Theme",
+      action: toggleTheme,
+    },
+    {
+      id: "bg-3d",
+      label: `Cycle 3D background (now ${bgMode})`,
+      hint: "3D",
+      action: cycleBg,
+    },
+    {
+      id: "copy-email",
+      label: "Copy email address",
+      hint: EMAIL,
+      action: copyEmail,
+    },
+    {
+      id: "github",
+      label: "Open GitHub — manmoymondal",
+      hint: "↗",
+      action: () =>
+        window.open(
+          "https://github.com/manmoymondal",
+          "_blank",
+          "noopener,noreferrer"
+        ),
+    },
+  ];
+
+  return (
+    <div className="app">
+      <GrainOverlay />
+      <Canvas3D mode={bgMode} />
+
+      <Topbar onPaletteToggle={() => setPaletteOpen((prev) => !prev)} />
+
+      <main>
+        <Intro />
+        <Stack />
+        <Projects />
+        <Activity />
+      </main>
+
+      <Contact />
+
+      <Toast message={toast.message} visible={toast.visible} />
+
+      <div className="hud">
+        <BG3DToggle mode={bgMode} onCycle={cycleBg} />
+      </div>
+
+      <Dock />
+
+      <CommandPalette
+        isOpen={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        commands={commands}
+      />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider>
+      <Portfolio />
+    </ThemeProvider>
+  );
+}
+
+export default App;

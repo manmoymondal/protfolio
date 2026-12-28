@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" class="theme-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manmoy Mondal — Backend &amp; AI Agent Developer</title>
+    <meta
+      name="description"
+      content="Portfolio of Manmoy Mondal — Backend & AI Agent Developer based in Kolkata, West Bengal. Building identity, auth, and developer platforms with Node.js, PostgreSQL, and React."
+    />
+    <meta name="theme-color" content="#0e0e0d" />
+    <meta property="og:title" content="Manmoy Mondal — Backend & AI Agent Developer" />
+    <meta
+      property="og:description"
+      content="Backend systems, AI agent platforms, and full-stack web applications. Sharp, honest engineering."
+    />
+    <meta property="og:type" content="website" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      // Obsidian by default; only an explicit saved choice switches to parchment.
+      (function () {
+        try {
+          var light = localStorage.getItem("manmoy_portfolio_theme") === "light";
+          var root = document.documentElement;
+          root.classList.toggle("theme-light", light);
+          root.classList.toggle("theme-dark", !light);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
