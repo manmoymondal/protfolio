@@ -1827,8 +1827,16 @@ html.theme-light .stack-groq-icon {
   font-size: clamp(2.9rem, 7vw, 6.4rem);
   line-height: 0.95;
   letter-spacing: -0.028em;
-  margin: 0 0 clamp(22px, 4vh, 36px);
+  margin: 0 0 18px;
   color: var(--text);
+}
+
+.contact-lead {
+  max-width: 46ch;
+  margin: 0 0 clamp(22px, 3.6vh, 32px);
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--muted);
 }
 
 .email-trigger {
