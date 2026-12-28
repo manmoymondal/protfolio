@@ -11,12 +11,21 @@ function prefersReducedMotion() {
   );
 }
 
+function notifyReady() {
+  if (typeof window === "undefined") return;
+  window.__manmoyPreloaderDone = true;
+  window.dispatchEvent(new Event("portfolio:ready"));
+}
+
 export default function Preloader() {
   const [phase, setPhase] = useState(() => (prefersReducedMotion() ? "done" : "intro"));
   const reducedRef = useRef(phase === "done");
 
   useEffect(() => {
-    if (reducedRef.current) return undefined;
+    if (reducedRef.current) {
+      notifyReady();
+      return undefined;
+    }
 
     const root = document.documentElement;
     const scrollbarWidth = window.innerWidth - root.clientWidth;
@@ -38,6 +47,7 @@ export default function Preloader() {
         setPhase("done");
         root.classList.remove("is-preloading");
         document.body.style.paddingRight = "";
+        notifyReady();
       }, EXIT_MS);
     };
 

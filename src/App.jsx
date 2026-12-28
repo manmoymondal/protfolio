@@ -13,6 +13,7 @@ import Toast from "./components/Toast";
 import BG3DToggle from "./components/BG3DToggle";
 import CommandPalette from "./components/CommandPalette";
 import Dock from "./components/Dock";
+import MusicPlayer from "./components/MusicPlayer";
 import { EMAIL } from "./data/projects";
 import { sections } from "./data/sections";
 
@@ -177,6 +178,8 @@ function Portfolio() {
       </div>
 
       <Dock />
+
+      <MusicPlayer />
 
       <CommandPalette
         isOpen={paletteOpen}

@@ -2091,25 +2091,182 @@ body.bg-3d-off .bg-3d-toggle {
 }
 
 /* --------------------------------------------------------------------------
-   Music player — compact editorial "now playing" bar (bottom-left)
+   Music — first-visit suggestion, idle toggle, compact player (bottom-left)
    -------------------------------------------------------------------------- */
+@keyframes soundIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sound-prompt {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 62;
+  width: min(308px, calc(100vw - 36px));
+  padding: 14px 15px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 1px rgba(0, 0, 0, 0.14);
+  animation: soundIn 0.5s var(--ease);
+}
+
+.sound-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+
+.sound-prompt-close {
+  width: 22px;
+  height: 22px;
+  margin: -4px -4px -4px 0;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--muted);
+  transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+.sound-prompt-close:hover {
+  color: var(--text);
+  background: var(--glass-hover);
+}
+
+.sound-prompt-close svg {
+  width: 12px;
+  height: 12px;
+}
+
+.sound-prompt-title {
+  max-width: 20ch;
+  margin-bottom: 6px;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.42rem;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  color: var(--text);
+}
+
+.sound-prompt-copy {
+  margin-bottom: 13px;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.sound-prompt-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.sound-prompt-play {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  transition: filter 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.sound-prompt-play:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.sound-prompt-later {
+  padding: 7px 2px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.2s var(--ease);
+}
+
+.sound-prompt-later:hover {
+  color: var(--text);
+}
+
+.sound-idle {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--rule);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+  animation: soundIn 0.4s var(--ease);
+}
+
+.sound-idle:hover {
+  color: var(--text);
+  border-color: var(--rule-strong);
+}
+
+.sound-idle svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
 .player {
   position: fixed;
   left: 18px;
   bottom: 18px;
   z-index: 60;
+  animation: soundIn 0.4s var(--ease);
 }
 
 .player-mini {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 42px;
-  padding: 0 8px 0 6px;
-  border: 1px solid var(--rule);
-  background: var(--topbar-bg);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  height: 46px;
+  padding: 0 8px 0 7px;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 1px rgba(0, 0, 0, 0.14);
   transition: border-color 0.2s var(--ease);
 }
 
@@ -2210,13 +2367,6 @@ body.bg-3d-off .bg-3d-toggle {
   color: var(--text);
 }
 
-.player-artist {
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-
 .player-actions {
   display: flex;
   align-items: center;
@@ -2247,12 +2397,18 @@ body.bg-3d-off .bg-3d-toggle {
   position: absolute;
   left: 0;
   bottom: calc(100% + 8px);
-  width: 330px;
+  width: 336px;
   max-width: calc(100vw - 24px);
   padding: 14px;
-  border: 1px solid var(--rule);
-  background: var(--bg);
-  box-shadow: var(--shadow);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 1px rgba(0, 0, 0, 0.14);
   animation: panelRise 0.28s var(--ease);
 }
 
@@ -2395,6 +2551,26 @@ body.bg-3d-off .bg-3d-toggle {
   height: 2px;
   accent-color: var(--accent);
   cursor: pointer;
+}
+
+.player-credit {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.player-credit a {
+  color: var(--text);
+  transition: color 0.2s var(--ease);
+}
+
+.player-credit a:hover {
+  color: var(--accent);
 }
 
 /* --------------------------------------------------------------------------
@@ -2761,6 +2937,17 @@ html.theme-light .command-palette {
     bottom: 12px;
   }
 
+  .sound-idle {
+    left: 12px;
+    bottom: 12px;
+  }
+
+  .sound-prompt {
+    left: 12px;
+    bottom: 112px;
+    width: min(308px, calc(100vw - 24px));
+  }
+
   .hud {
     right: 12px;
     bottom: 64px;
@@ -2782,10 +2969,6 @@ html.theme-light .command-palette {
 
   .player-track {
     max-width: 112px;
-  }
-
-  .player-artist {
-    display: none;
   }
 
   .player-panel {

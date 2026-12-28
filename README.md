@@ -25,6 +25,11 @@ npm run dev
 npm run build
 ```
 
+## Music
+
+Placeholder soundtrack by Kevin MacLeod (CC BY 4.0) — see `public/audio/ATTRIBUTION.md`.
+To use your own songs, replace the files in `public/audio/` and update `src/data/music.js`.
+
 ## Deploy
 
 ```bash
