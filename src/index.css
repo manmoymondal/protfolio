@@ -1879,14 +1879,6 @@ html.theme-light .stack-groq-icon {
   color: var(--muted);
 }
 
-.colophon a {
-  transition: color 0.2s var(--ease);
-}
-
-.colophon a:hover {
-  color: var(--accent);
-}
-
 /* --------------------------------------------------------------------------
    Toast
    -------------------------------------------------------------------------- */

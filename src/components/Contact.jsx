@@ -20,8 +20,6 @@ export default function Contact() {
 
       <div className="colophon">
         <span>© {YEAR} Manmoy Mondal</span>
-        <span className="colophon-mid">React + Vite — hand-built, no templates</span>
-        <a href="#intro">Back to top ↑</a>
       </div>
     </footer>
   );
