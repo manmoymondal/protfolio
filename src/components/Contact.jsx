@@ -7,7 +7,7 @@ export default function Contact() {
     <footer id="contact" className="contact" data-section="contact">
       <div className="contact-top">
         <h2 className="contact-heading">
-          Let&apos;s collaborate<span className="dot">.</span>
+          Let&apos;s collaborate.
         </h2>
 
         <p className="contact-lead">
