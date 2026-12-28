@@ -39,34 +39,6 @@ export default function Intro({ onCopyEmail }) {
               height="970"
             />
           </figure>
-          <button
-            type="button"
-            className="hero-email"
-            onClick={onCopyEmail}
-            aria-label={`Copy email address ${EMAIL}`}
-          >
-            <span className="label">Email</span>
-            <span className="hero-email-row">
-              <span className="hero-email-address">{EMAIL}</span>
-              <span className="email-copy-tag">Copy</span>
-            </span>
-          </button>
-
-          <div className="hero-detail">
-            <span className="label">Status</span>
-            <span className="hero-detail-value">
-              <span className="meta-dot" aria-hidden="true" />
-              Open to internships &amp; freelance
-            </span>
-          </div>
-
-          <div className="hero-detail">
-            <span className="label">Location</span>
-            <span className="hero-detail-value">
-              Kolkata, West Bengal <span className="hero-timezone">(UTC+5:30)</span>
-            </span>
-          </div>
-
           <div className="hero-detail hero-socials">
             <span className="label">Social</span>
             <div className="hero-social-links">
@@ -82,6 +54,34 @@ export default function Intro({ onCopyEmail }) {
                 </a>
               ))}
             </div>
+          </div>
+
+          <button
+            type="button"
+            className="hero-email"
+            onClick={onCopyEmail}
+            aria-label={`Copy email address ${EMAIL}`}
+          >
+            <span className="label">Email</span>
+            <span className="hero-email-row">
+              <span className="hero-email-address">{EMAIL}</span>
+              <span className="email-copy-tag">Copy</span>
+            </span>
+          </button>
+
+          <div className="hero-detail">
+            <span className="label">Location</span>
+            <span className="hero-detail-value">
+              Kolkata, West Bengal <span className="hero-timezone">(UTC+5:30)</span>
+            </span>
+          </div>
+
+          <div className="hero-detail">
+            <span className="label">Status</span>
+            <span className="hero-detail-value">
+              <span className="meta-dot" aria-hidden="true" />
+              Open to internships &amp; freelance
+            </span>
           </div>
         </aside>
       </div>

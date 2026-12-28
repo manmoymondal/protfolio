@@ -82,9 +82,6 @@ export default function Projects() {
                   onClick={() => setActiveIndex(i)}
                 >
                   {proj.title}
-                  <span className="pt-go" aria-hidden="true">
-                    ↗
-                  </span>
                 </button>
                 <span className="pt-stack">{proj.tech.join(" · ")}</span>
                 <a
