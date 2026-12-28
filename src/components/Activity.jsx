@@ -99,7 +99,7 @@ export default function Activity() {
 
       <div className="activity-wrap">
         <div className="activity-intro">
-          <h3 className="activity-heading">Proof of progress.</h3>
+          <h3 className="activity-heading">Proof of progress</h3>
           <p className="activity-lead">
             Consistency over bursts — a year of commits, pushes, and pull
             requests, plotted one day at a time.
