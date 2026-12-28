@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ThemeProvider, useTheme } from "./components/ThemeProvider";
 import GrainOverlay from "./components/GrainOverlay";
 import Canvas3D from "./components/Canvas3D";
+import Preloader from "./components/Preloader";
 import Topbar from "./components/Topbar";
 import Intro from "./components/Intro";
 import Stack from "./components/Stack";
@@ -156,6 +157,7 @@ function Portfolio() {
     <div className="app">
       <GrainOverlay />
       <Canvas3D mode={bgMode} />
+      <Preloader />
 
       <Topbar onPaletteToggle={() => setPaletteOpen((prev) => !prev)} />
 
