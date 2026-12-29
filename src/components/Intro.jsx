@@ -1,5 +1,5 @@
 import { EMAIL, socials } from "../data/projects";
-import { PROFILE } from "../data/profile";
+import { BrandIcon, MailIcon, ResumeIcon } from "./LinkIcons";
 
 const profiles = socials.filter((social) => social.label !== "EMAIL");
 
@@ -9,14 +9,14 @@ export default function Intro({ onCopyEmail }) {
       <div className="intro-body">
         <div className="intro-copy">
           <h1 className="hero-name">
-            <span>{PROFILE.name.split(" ")[0]}</span>
-            <span>{PROFILE.name.split(" ").slice(1).join(" ")}</span>
+            <span>Manmoy</span>
+            <span>Mondal</span>
           </h1>
 
           <div className="hero-discipline-block">
             <p className="hero-discipline">
               <span className="dash" aria-hidden="true">—</span>
-              {PROFILE.role}
+              Backend &amp; AI Agent Developer
             </p>
 
             <span className="hero-divider" aria-hidden="true" />
@@ -38,6 +38,8 @@ export default function Intro({ onCopyEmail }) {
               alt="Monochrome stipple portrait illustration"
               width="864"
               height="970"
+              fetchPriority="high"
+              decoding="sync"
             />
           </figure>
           <div className="hero-detail hero-socials">
@@ -50,6 +52,7 @@ export default function Intro({ onCopyEmail }) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
+                  <BrandIcon name={social.label === "GITHUB" ? "github" : "x"} />
                   {social.label === "X / TWITTER" ? "X / Twitter" : "GitHub"}
                   <span aria-hidden="true">↗</span>
                 </a>
@@ -65,21 +68,27 @@ export default function Intro({ onCopyEmail }) {
           >
             <span className="label">Email</span>
             <span className="hero-email-row">
-              <span className="hero-email-address">{EMAIL}</span>
+              <span className="hero-email-address">
+                <MailIcon />
+                {EMAIL}
+              </span>
               <span className="email-copy-tag">Copy</span>
             </span>
           </button>
 
           <a
             className="hero-resume"
-            href="/resume"
+            href="/Manmoy-Mondal-CV.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Open Manmoy Mondal's résumé page"
+            aria-label="View Manmoy Mondal's résumé (PDF)"
           >
             <span className="label">Résumé</span>
             <span className="hero-resume-row">
-              <span className="hero-resume-text">View Résumé</span>
+              <span className="hero-resume-text">
+                <ResumeIcon />
+                View Résumé
+              </span>
               <span className="hero-resume-arrow" aria-hidden="true">↗</span>
             </span>
           </a>
@@ -87,7 +96,7 @@ export default function Intro({ onCopyEmail }) {
           <div className="hero-detail">
             <span className="label">Location</span>
             <span className="hero-detail-value">
-              {PROFILE.location} <span className="hero-timezone">({PROFILE.timezone})</span>
+              Kolkata, West Bengal <span className="hero-timezone">(UTC+5:30)</span>
             </span>
           </div>
 
@@ -95,7 +104,7 @@ export default function Intro({ onCopyEmail }) {
             <span className="label">Status</span>
             <span className="hero-detail-value">
               <span className="meta-dot" aria-hidden="true" />
-              {PROFILE.status}
+              Open to internships &amp; freelance
             </span>
           </div>
         </aside>

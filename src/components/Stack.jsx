@@ -1,4 +1,3 @@
-import { stackColumns } from "../data/stack";
 import {
   siC,
   siCss,
@@ -54,6 +53,48 @@ const brandIcons = {
   Razorpay: siRazorpay,
 };
 
+const columns = [
+  {
+    title: "Languages",
+    skills: ["C", "JavaScript", "Python", "SQL"],
+  },
+  {
+    title: "Backend & Data",
+    skills: [
+      "Node.js",
+      "Express",
+      "Prisma",
+      "PostgreSQL",
+      "MongoDB",
+      "Mongoose",
+      "Neon",
+    ],
+  },
+  {
+    title: "Identity & Auth",
+    skills: ["JWT", "RBAC", "WebAuthn"],
+  },
+  {
+    title: "Infrastructure & Environment",
+    skills: ["Docker", "Redis", "Linux", "Git", "GitHub", "Neovim"],
+  },
+  {
+    title: "AI Engineering",
+    skills: [
+      "RAG",
+      "LLM API calls",
+      "LangGraph",
+      "LangChain",
+      "AI agents",
+      "Prompt engineering",
+      "Groq API",
+    ],
+  },
+  {
+    title: "Web & Integrations",
+    skills: ["HTML / CSS", "REST APIs", "Socket.IO", "Resend", "Razorpay"],
+  },
+];
 
 function BrandIcon({ icon }) {
   return (
@@ -160,7 +201,7 @@ export default function Stack() {
       </div>
 
       <div className="stack-grid">
-        {stackColumns.map((col) => (
+        {columns.map((col) => (
           <article key={col.title} className="stack-col">
             <div className="stack-col-head">
               <h3 className="stack-col-title">{col.title}</h3>

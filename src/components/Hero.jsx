@@ -14,7 +14,7 @@ export default function Hero() {
           <a href="mailto:monmoymondal46@gmail.com" className="btn btn-primary">
             Mail
           </a>
-          <a href="/resume" className="btn btn-outline">
+          <a href="/Manmoy-Mondal-CV.pdf" target="_blank" rel="noopener noreferrer" className="btn btn-outline">
             Resume
           </a>
           {socials.map((s) => (

@@ -1,4 +1,5 @@
 import { EMAIL } from "../data/projects";
+import { MailIcon, ResumeIcon } from "./LinkIcons";
 
 const YEAR = new Date().getFullYear();
 
@@ -20,6 +21,7 @@ export default function Contact() {
           href={`mailto:${EMAIL}`}
           aria-label={`Email Manmoy at ${EMAIL}`}
         >
+          <MailIcon />
           <span>{EMAIL}</span>
           <span className="email-action-arrow" aria-hidden="true">↗</span>
         </a>
@@ -27,10 +29,11 @@ export default function Contact() {
         <div className="contact-actions">
           <a
             className="contact-cv"
-            href="/resume"
+            href="/Manmoy-Mondal-CV.pdf"
             target="_blank"
             rel="noopener noreferrer"
           >
+            <ResumeIcon />
             View Résumé
             <span aria-hidden="true">↗</span>
           </a>
