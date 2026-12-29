@@ -14,6 +14,7 @@ import BG3DToggle from "./components/BG3DToggle";
 import CommandPalette from "./components/CommandPalette";
 import Dock from "./components/Dock";
 import MusicPlayer from "./components/MusicPlayer";
+import AskAI from "./components/AskAI";
 import { EMAIL } from "./data/projects";
 import { sections } from "./data/sections";
 
@@ -30,6 +31,7 @@ function getInitialBgMode() {
 function Portfolio() {
   const { theme, toggle: toggleTheme } = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
   const [bgMode, setBgMode] = useState(getInitialBgMode);
   const [toast, setToast] = useState({ visible: false, message: "" });
 
@@ -106,6 +108,9 @@ function Portfolio() {
     setBgMode((prev) => BG_MODES[(BG_MODES.indexOf(prev) + 1) % BG_MODES.length]);
   }, []);
 
+  const openAsk = useCallback(() => setAskOpen(true), []);
+  const closeAsk = useCallback(() => setAskOpen(false), []);
+
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -114,6 +119,12 @@ function Portfolio() {
   };
 
   const commands = [
+    {
+      id: "ask-ai",
+      label: "Ask AI about Manmoy",
+      hint: "AI",
+      action: () => setAskOpen(true),
+    },
     ...sections.map((section) => ({
       id: `go-${section.id}`,
       label: `Go to ${section.label}`,
@@ -185,6 +196,7 @@ function Portfolio() {
       <Toast message={toast.message} visible={toast.visible} />
 
       <div className="hud">
+        <AskAI isOpen={askOpen} onOpen={openAsk} onClose={closeAsk} />
         <BG3DToggle mode={bgMode} onCycle={cycleBg} />
       </div>
 
