@@ -34,7 +34,7 @@ export default function Contact() {
             rel="noopener noreferrer"
           >
             <ResumeIcon />
-            View Résumé
+            View Resume
             <span aria-hidden="true">↗</span>
           </a>
         </div>
