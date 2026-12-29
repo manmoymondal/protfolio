@@ -1,4 +1,5 @@
 import { EMAIL, socials } from "../data/projects";
+import { PROFILE } from "../data/profile";
 
 const profiles = socials.filter((social) => social.label !== "EMAIL");
 
@@ -8,14 +9,14 @@ export default function Intro({ onCopyEmail }) {
       <div className="intro-body">
         <div className="intro-copy">
           <h1 className="hero-name">
-            <span>Manmoy</span>
-            <span>Mondal</span>
+            <span>{PROFILE.name.split(" ")[0]}</span>
+            <span>{PROFILE.name.split(" ").slice(1).join(" ")}</span>
           </h1>
 
           <div className="hero-discipline-block">
             <p className="hero-discipline">
               <span className="dash" aria-hidden="true">—</span>
-              Backend &amp; AI Agent Developer
+              {PROFILE.role}
             </p>
 
             <span className="hero-divider" aria-hidden="true" />
@@ -71,14 +72,14 @@ export default function Intro({ onCopyEmail }) {
 
           <a
             className="hero-resume"
-            href="/Manmoy-Mondal-CV.pdf"
+            href="/resume"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="View Manmoy Mondal's résumé (PDF)"
+            aria-label="Open Manmoy Mondal's résumé page"
           >
             <span className="label">Résumé</span>
             <span className="hero-resume-row">
-              <span className="hero-resume-text">View PDF</span>
+              <span className="hero-resume-text">View Résumé</span>
               <span className="hero-resume-arrow" aria-hidden="true">↗</span>
             </span>
           </a>
@@ -86,7 +87,7 @@ export default function Intro({ onCopyEmail }) {
           <div className="hero-detail">
             <span className="label">Location</span>
             <span className="hero-detail-value">
-              Kolkata, West Bengal <span className="hero-timezone">(UTC+5:30)</span>
+              {PROFILE.location} <span className="hero-timezone">({PROFILE.timezone})</span>
             </span>
           </div>
 
@@ -94,7 +95,7 @@ export default function Intro({ onCopyEmail }) {
             <span className="label">Status</span>
             <span className="hero-detail-value">
               <span className="meta-dot" aria-hidden="true" />
-              Open to internships &amp; freelance
+              {PROFILE.status}
             </span>
           </div>
         </aside>

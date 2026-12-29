@@ -27,11 +27,12 @@ export default function Contact() {
         <div className="contact-actions">
           <a
             className="contact-cv"
-            href="/Manmoy-Mondal-CV.pdf"
-            download="Manmoy-Mondal-CV.pdf"
+            href="/resume"
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            Download CV
-            <span aria-hidden="true">↓</span>
+            View Résumé
+            <span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>

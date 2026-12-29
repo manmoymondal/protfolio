@@ -364,7 +364,7 @@ answer + used_sections + follow_ups
 | --- | --- | --- |
 | `bio` | Who Manmoy is, role, location, status | `#intro` |
 | `availability` | Internships & freelance status, timezone | `#contact` |
-| `contact` | Email, GitHub, X / Twitter, downloadable CV, no LinkedIn | `#contact` |
+| `contact` | Email, GitHub, X / Twitter, résumé page link, no LinkedIn | `#contact` |
 | `stack-overview` | All six stack areas in one summary | `#stack` |
 | `stack-languages` | C, JavaScript, Python, SQL | `#stack` |
 | `stack-backend` | Node.js, Express, Prisma, PostgreSQL, MongoDB, Mongoose, Neon | `#stack` |
@@ -583,7 +583,9 @@ npx vercel deploy --prod
 | `src/components/AskAI.jsx` | Corner `Ask AI` spark pill, portal floating panel that grows with chat at every width, greeting + suggestions, chat state, NDJSON streaming reader, smooth reveal pump, clickable email linkification, link-URL stripping, sources/actions/follow-ups (latest answer only), verify footer note, error/fallback notes, keyboard/Esc/small-screen scroll handling |
 | `src/App.jsx` | Holds `askOpen` state, wraps handlers in `useCallback`, mounts `<AskAI>` inside `.hud`, adds “Ask AI about Manmoy” to ⌘K commands |
 | `src/index.css` | `.ask-toggle`, `.ask-panel` floating window that grows with chat at every width, chat/chips/sources/actions/follow-ups/form/foot/caret/typing styles, light-theme overrides, reduced-motion rules |
-| `public/Manmoy-Mondal-CV.pdf` | Downloadable CV generated from the portfolio's own bio, stack, and projects (opened from the Intro Résumé link and downloadable from Contact) |
+| `src/components/ResumePage.jsx` | Standalone `/resume` page rendered from the same `profile.js`, `stack.js`, and `projects.js` data as the portfolio; includes Print / Save PDF |
+| `src/data/profile.js` | Shared name, role, location, status, and bio used by Intro and Résumé page |
+| `src/data/stack.js` | Shared tech stack categories used by the Stack section and Résumé page |
 | `vite.config.js` | Dev plugin serving `/api/ask` via the same `api/ask.js` handler and loading `GROQ_API_KEY` from `.env.local` |
 | `src/data/projects.js` | Source of truth for the 6 project chunks (auto-synced into knowledge) and `View <project>` action URLs |
 
