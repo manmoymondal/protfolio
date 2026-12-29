@@ -8,10 +8,55 @@ const SUGGESTIONS = [
   "Is Manmoy open to freelance?",
 ];
 
+const MOBILE_QUERY = "(max-width: 640px)";
+const EMAIL_SPLIT = /([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi;
+const EMAIL_EXACT = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
+const EXTERNAL_HREF = /^https?:\/\//i;
+
+function isExternalHref(href) {
+  return EXTERNAL_HREF.test(String(href || ""));
+}
+
+function renderLinkedText(text) {
+  return String(text || "")
+    .split(EMAIL_SPLIT)
+    .map((part, index) =>
+      EMAIL_EXACT.test(part) ? (
+        <a
+          key={`email-${index}`}
+          className="ask-inline-link"
+          href={`mailto:${part}`}
+        >
+          {part}
+        </a>
+      ) : (
+        part
+      )
+    );
+}
+
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia(MOBILE_QUERY).matches;
+  });
+
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_QUERY);
+    const onChange = () => setIsMobile(media.matches);
+    onChange();
+    media.addEventListener?.("change", onChange);
+    return () => media.removeEventListener?.("change", onChange);
+  }, []);
+
+  return isMobile;
+}
+
 export default function AskAI({ isOpen, onOpen, onClose }) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
+  const isMobile = useIsMobile();
 
   const inputRef = useRef(null);
   const listRef = useRef(null);
@@ -20,23 +65,28 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
   const doneInfoRef = useRef(null);
   const pumpRef = useRef(null);
 
-  // Focus the input, lock page scroll, and close on Escape while open.
+  // Focus the input while open, close on Escape, and lock page scroll only on
+  // mobile (where the assistant is full screen). Desktop and floating modes
+  // leave the page scrollable and unblurred.
   useEffect(() => {
     if (!isOpen) return undefined;
     const frame = requestAnimationFrame(() => inputRef.current?.focus());
     const onKey = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
     };
     window.addEventListener("keydown", onKey);
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (isMobile) document.body.style.overflow = "hidden";
 
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previousOverflow;
+      if (isMobile) document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, isMobile, onClose]);
 
   // Keep the newest message in view.
   useEffect(() => {
@@ -88,6 +138,9 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
       streaming: false,
       fallback: Boolean(info.fallback),
       interrupted: Boolean(info.interrupted),
+      sources: Array.isArray(info.sources) ? info.sources : [],
+      actions: Array.isArray(info.actions) ? info.actions : [],
+      followUps: Array.isArray(info.followUps) ? info.followUps : [],
     });
   };
 
@@ -136,6 +189,8 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
         role: "assistant",
         content: "",
         sources: [],
+        actions: [],
+        followUps: [],
         streaming: true,
         fallback: false,
       },
@@ -171,11 +226,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
 
         const handleEvent = (event) => {
           if (!event || typeof event !== "object") return;
-          if (event.type === "meta") {
-            patchLastAssistant({
-              sources: Array.isArray(event.sources) ? event.sources : [],
-            });
-          } else if (event.type === "delta" && typeof event.text === "string") {
+          if (event.type === "delta" && typeof event.text === "string") {
             pendingRef.current += event.text;
             startPump();
           } else if (event.type === "done") {
@@ -183,6 +234,9 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
             doneInfoRef.current = {
               fallback: Boolean(event.fallback),
               interrupted: Boolean(event.interrupted),
+              sources: Array.isArray(event.sources) ? event.sources : [],
+              actions: Array.isArray(event.actions) ? event.actions : [],
+              followUps: Array.isArray(event.followUps) ? event.followUps : [],
             };
             finishIfIdle();
           } else if (event.type === "error") {
@@ -231,6 +285,8 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
         patchLastAssistant({
           content: data.answer,
           sources: Array.isArray(data.sources) ? data.sources : [],
+          actions: Array.isArray(data.actions) ? data.actions : [],
+          followUps: Array.isArray(data.followUps) ? data.followUps : [],
           fallback: Boolean(data.fallback),
           streaming: false,
         });
@@ -249,7 +305,15 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
         const errorMessage = {
           role: "assistant",
           content: message,
-          sources: [{ label: "Email Manmoy", href: `mailto:${EMAIL}` }],
+          sources: [],
+          actions: [
+            {
+              label: "Email Manmoy",
+              href: `mailto:${EMAIL}`,
+              external: false,
+            },
+          ],
+          followUps: [],
           error: true,
           streaming: false,
           fallback: false,
@@ -270,7 +334,25 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     ask();
   };
 
-  const lastMessage = messages[messages.length - 1];
+  const scrollToHash = (href) => {
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+
+  const handleInternalLink = (event, href) => {
+    if (!href || !href.startsWith("#")) return;
+    if (isMobile) {
+      event.preventDefault();
+      onClose();
+      window.setTimeout(() => scrollToHash(href), 80);
+    }
+    // On tablet/desktop the browser scrolls normally and the chat stays open.
+  };
+
+  const lastIndex = messages.length - 1;
+  const lastMessage = messages[lastIndex];
   const hasStreamingText = Boolean(
     lastMessage?.role === "assistant" &&
       lastMessage.streaming &&
@@ -304,43 +386,40 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
 
       {isOpen &&
         createPortal(
-          <>
-            <div
-              className="ask-overlay"
-              onClick={onClose}
-              aria-hidden="true"
-            />
-            <aside
-              id="ask-panel"
-              className="ask-panel"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Ask AI about Manmoy"
-            >
-              <div className="ask-head">
-                <span className="label">Ask about Manmoy</span>
-                <button
-                  type="button"
-                  className="ask-close"
-                  onClick={onClose}
-                  aria-label="Close assistant"
+          <aside
+            id="ask-panel"
+            className={`ask-panel${messages.length > 0 ? " has-chat" : ""}`}
+            role="dialog"
+            aria-modal={isMobile ? "true" : undefined}
+            aria-label="Ask AI about Manmoy"
+          >
+            <div className="ask-head">
+              <span className="label">Ask about Manmoy</span>
+              <button
+                type="button"
+                className="ask-close"
+                onClick={onClose}
+                aria-label="Close assistant"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  aria-hidden="true"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M6 6l12 12M18 6 6 18" />
-                  </svg>
-                </button>
-              </div>
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
 
-              {messages.length > 0 ? (
-                <div className="ask-messages" ref={listRef} aria-live="polite">
-                  {messages.map((message, index) => (
+            {messages.length > 0 ? (
+              <div className="ask-messages" ref={listRef} aria-live="polite">
+                {messages.map((message, index) => {
+                  const isLatestAssistant =
+                    message.role === "assistant" && index === lastIndex;
+                  return (
                     <div
                       key={`${message.role}-${index}`}
                       className={`ask-msg is-${message.role}${
@@ -349,7 +428,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
                     >
                       {(message.content || !message.streaming) && (
                         <p className="ask-msg-text">
-                          {message.content}
+                          {renderLinkedText(message.content)}
                           {message.streaming && (
                             <span className="ask-cursor" aria-hidden="true" />
                           )}
@@ -371,96 +450,153 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
                           <span className="ask-sources-label">Sources</span>
                           {message.sources.map((source) => (
                             <a
-                              key={source.href}
+                              key={`${source.label}-${source.href}`}
                               href={source.href}
                               target={
-                                source.href.startsWith("#") ? undefined : "_blank"
+                                isExternalHref(source.href) ? "_blank" : undefined
                               }
                               rel={
-                                source.href.startsWith("#")
-                                  ? undefined
-                                  : "noopener noreferrer"
+                                isExternalHref(source.href)
+                                  ? "noopener noreferrer"
+                                  : undefined
                               }
-                              onClick={() => {
-                                if (source.href.startsWith("#")) onClose();
-                              }}
+                              onClick={(e) =>
+                                handleInternalLink(e, source.href)
+                              }
                             >
                               {source.label}
-                              <span aria-hidden="true"> ↗</span>
+                              <span aria-hidden="true">
+                                {isExternalHref(source.href) ? " ↗" : " ↓"}
+                              </span>
                             </a>
                           ))}
                         </div>
                       )}
+                      {isLatestAssistant &&
+                        !message.streaming &&
+                        message.actions?.length > 0 && (
+                          <div className="ask-msg-actions">
+                            {message.actions.map((action) => {
+                              const external =
+                                action.external ??
+                                isExternalHref(action.href);
+                              return (
+                                <a
+                                  key={`${action.label}-${action.href}`}
+                                  className="ask-action"
+                                  href={action.href}
+                                  target={external ? "_blank" : undefined}
+                                  rel={external ? "noopener noreferrer" : undefined}
+                                  onClick={(e) =>
+                                    handleInternalLink(e, action.href)
+                                  }
+                                >
+                                  {action.label}
+                                  {external && <span aria-hidden="true"> ↗</span>}
+                                  {action.href.startsWith("#") && (
+                                    <span aria-hidden="true"> ↓</span>
+                                  )}
+                                </a>
+                              );
+                            })}
+                          </div>
+                        )}
+                      {isLatestAssistant &&
+                        !message.streaming &&
+                        !message.error &&
+                        message.followUps?.length > 0 && (
+                          <div className="ask-followups">
+                            <span className="ask-followups-label">Follow up</span>
+                            <div className="ask-followups-list">
+                              {message.followUps.map((followUp) => (
+                                <button
+                                  key={followUp}
+                                  type="button"
+                                  className="ask-chip ask-followup"
+                                  onClick={() => ask(followUp)}
+                                  disabled={busy}
+                                >
+                                  {followUp}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                     </div>
-                  ))}
-                  {loading && !hasStreamingText && (
-                    <div className="ask-msg is-assistant is-typing">
-                      <span className="ask-typing">
-                        <span />
-                        <span />
-                        <span />
-                      </span>
-                      <span>Thinking</span>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="ask-empty">
-                  <span className="ask-empty-kicker">Suggested questions</span>
-                  <div className="ask-suggestions">
-                    {SUGGESTIONS.map((suggestion) => (
-                      <button
-                        key={suggestion}
-                        type="button"
-                        className="ask-chip"
-                        onClick={() => ask(suggestion)}
-                        disabled={loading}
-                      >
-                        {suggestion}
-                      </button>
-                    ))}
+                  );
+                })}
+                {loading && !hasStreamingText && (
+                  <div className="ask-msg is-assistant is-typing">
+                    <span className="ask-typing">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                    <span>Thinking</span>
                   </div>
+                )}
+              </div>
+            ) : (
+              <div className="ask-empty">
+                <p className="ask-greeting">
+                  Hi! I can answer questions about Manmoy&apos;s projects, skills
+                  and availability.
+                </p>
+                <span className="ask-empty-kicker">Suggested questions</span>
+                <div className="ask-suggestions">
+                  {SUGGESTIONS.map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      className="ask-chip"
+                      onClick={() => ask(suggestion)}
+                      disabled={loading}
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              <form className="ask-form" onSubmit={handleSubmit}>
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask about projects, stack, availability…"
-                  aria-label="Ask a question about Manmoy"
-                  maxLength={300}
-                  autoComplete="off"
-                  spellCheck="false"
-                />
-                <button
-                  type="submit"
-                  className="ask-send"
-                  disabled={!input.trim() || busy}
-                  aria-label="Send question"
+            <form className="ask-form" onSubmit={handleSubmit}>
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask about projects, stack, availability…"
+                aria-label="Ask a question about Manmoy"
+                maxLength={300}
+                autoComplete="off"
+                spellCheck="false"
+              />
+              <button
+                type="submit"
+                className="ask-send"
+                disabled={!input.trim() || busy}
+                aria-label="Send question"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" />
-                  </svg>
-                </button>
-              </form>
+                  <path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" />
+                </svg>
+              </button>
+            </form>
 
-              <p className="ask-foot">
-                AI answers from this portfolio. Verify anything important — or
-                just email Manmoy.
-              </p>
-            </aside>
-          </>,
+            <p className="ask-foot">
+              AI answers from this portfolio. Verify anything important — or
+              email Manmoy at{" "}
+              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+            </p>
+          </aside>,
           document.body
         )}
     </>
