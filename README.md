@@ -168,9 +168,9 @@ desktop side panel to a full-screen mobile chat.
   - “What is Sentinel-IAM?”
   - “Does Manmoy know LangGraph?”
   - “Is Manmoy open to freelance?”
-- **Readable text**: footer note, labels (“Suggested questions”, “Sources”,
-  “Follow up”), sources, notes and close button are larger and brighter; email
-  addresses in answers, errors, and the footer are clickable `mailto:` links.
+- **Readable text**: labels (“Suggested questions”, “Sources”, “Follow up”),
+  sources, notes and close button are larger and brighter; email addresses in
+  answers and errors are clickable `mailto:` links (plus the `Email Manmoy` action).
 - **After an answer**: 2–3 follow-up question chips plus action links such as
   `View Sentinel-IAM`, `GitHub`, and `Email Manmoy` appear under the latest answer.
 - **Readable chat layout**: user bubbles on the right, assistant answers full width,

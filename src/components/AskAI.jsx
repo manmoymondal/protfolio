@@ -590,12 +590,6 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
                 </svg>
               </button>
             </form>
-
-            <p className="ask-foot">
-              AI answers from this portfolio. Verify anything important — or
-              email Manmoy at{" "}
-              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
-            </p>
           </aside>,
           document.body
         )}

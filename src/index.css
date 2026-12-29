@@ -3536,7 +3536,7 @@ html.theme-light .ask-panel {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 14px 20px 0;
+  margin: 14px 20px 16px;
   padding: 6px 6px 6px 16px;
   border: 1px solid var(--rule);
   border-radius: 10px;
@@ -3593,29 +3593,6 @@ html.theme-light .ask-panel {
   cursor: default;
 }
 
-.ask-foot {
-  padding: 10px 20px 16px;
-  font-family: var(--font-mono);
-  font-size: 0.71rem;
-  line-height: 1.55;
-  letter-spacing: 0.02em;
-  color: var(--text);
-  opacity: 0.84;
-  flex: none;
-}
-
-.ask-foot a {
-  color: var(--text);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 2px;
-  transition: color 0.2s var(--ease);
-}
-
-.ask-foot a:hover {
-  color: var(--accent);
-}
-
 /* Mobile — full screen. */
 @media (max-width: 640px) {
   .ask-panel {
@@ -3667,7 +3644,7 @@ html.theme-light .ask-panel {
   }
 
   .ask-form {
-    margin: 12px 16px 0;
+    margin: 12px 16px calc(12px + env(safe-area-inset-bottom));
     padding: 5px 5px 5px 13px;
   }
 
@@ -3679,10 +3656,6 @@ html.theme-light .ask-panel {
   .ask-send {
     width: 36px;
     height: 36px;
-  }
-
-  .ask-foot {
-    padding: 9px 16px calc(12px + env(safe-area-inset-bottom));
   }
 }
 
@@ -3733,11 +3706,7 @@ html.theme-light .ask-panel {
   }
 
   .ask-form {
-    margin: 14px 22px 0;
-  }
-
-  .ask-foot {
-    padding: 10px 22px 18px;
+    margin: 14px 22px 18px;
   }
 }
 
