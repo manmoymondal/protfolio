@@ -916,6 +916,51 @@ html.theme-light .hero-art img {
   outline-offset: 5px;
 }
 
+.hero-resume {
+  display: block;
+  width: 100%;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  transition: color 0.2s var(--ease);
+}
+
+.hero-resume-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.hero-resume-text {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text);
+  transition: color 0.2s var(--ease);
+}
+
+.hero-resume-arrow {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  transition: transform 0.2s var(--ease);
+}
+
+.hero-resume:hover .hero-resume-text,
+.hero-resume:focus-visible .hero-resume-text {
+  color: var(--accent);
+}
+
+.hero-resume:hover .hero-resume-arrow,
+.hero-resume:focus-visible .hero-resume-arrow {
+  transform: translate(2px, -2px);
+}
+
+.hero-resume:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 5px;
+}
+
 .hero-detail {
   display: flex;
   flex-direction: column;

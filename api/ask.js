@@ -83,7 +83,7 @@ const CHUNKS = [
     text:
       `Email Manmoy at ${EMAIL} (the email in the hero and footer can be clicked to copy or open mail). ` +
       `GitHub: github.com/manmoymondal. X / Twitter: @mond84888 (x.com/mond84888). ` +
-      "A downloadable CV (PDF) is available from the contact section. There is no LinkedIn link published on this portfolio.",
+      "A Résumé link in the intro opens a PDF CV, and a Download CV button is available in the contact section. There is no LinkedIn link published on this portfolio.",
     links: [
       { label: "Contact", href: "#contact" },
       { label: "GitHub", href: GITHUB },

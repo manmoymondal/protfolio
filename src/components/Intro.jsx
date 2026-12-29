@@ -69,6 +69,20 @@ export default function Intro({ onCopyEmail }) {
             </span>
           </button>
 
+          <a
+            className="hero-resume"
+            href="/Manmoy-Mondal-CV.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View Manmoy Mondal's résumé (PDF)"
+          >
+            <span className="label">Résumé</span>
+            <span className="hero-resume-row">
+              <span className="hero-resume-text">View PDF</span>
+              <span className="hero-resume-arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+
           <div className="hero-detail">
             <span className="label">Location</span>
             <span className="hero-detail-value">
