@@ -1117,12 +1117,12 @@ html.is-ready .intro-details {
 }
 
 /* Scroll-triggered editorial reveals */
-html.has-reveal [data-reveal]:not(.is-visible) {
+html.has-reveal [data-reveal]:not([data-revealed="true"]) {
   opacity: 0;
   transform: translateY(18px);
 }
 
-html.has-reveal [data-reveal].is-visible {
+html.has-reveal [data-reveal][data-revealed="true"] {
   animation: revealUp 0.74s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--reveal-delay, 0ms);
 }

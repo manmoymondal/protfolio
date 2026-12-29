@@ -54,7 +54,9 @@ function Portfolio() {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      nodes.forEach((node) => node.classList.add("is-visible"));
+      nodes.forEach((node) => {
+        node.dataset.revealed = "true";
+      });
       return undefined;
     }
 
@@ -69,7 +71,7 @@ function Portfolio() {
       pending = pending.filter((node) => {
         const rect = node.getBoundingClientRect();
         if (rect.top <= limit && rect.bottom >= 0) {
-          node.classList.add("is-visible");
+          node.dataset.revealed = "true";
           return false;
         }
         return true;
