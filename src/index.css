@@ -3718,49 +3718,6 @@ html.theme-light .ask-panel {
   }
 }
 
-/* Desktop — fixed right-side panel, full height; page stays unblurred and scrollable. */
-@media (min-width: 1440px) {
-  .ask-panel {
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: auto;
-    width: 400px;
-    height: 100vh;
-    height: 100dvh;
-    max-height: none;
-    border: 0;
-    border-left: 1px solid var(--rule);
-    border-radius: 0;
-    box-shadow:
-      -22px 0 60px -38px rgba(0, 0, 0, 0.75),
-      inset 1px 0 0 var(--glass-highlight);
-    animation: askSideIn 0.3s cubic-bezier(0.22, 0.9, 0.3, 1);
-  }
-
-  .ask-panel.has-chat {
-    height: 100vh;
-    height: 100dvh;
-  }
-
-  .ask-empty {
-    flex: 1;
-    padding: 30px 22px 20px;
-  }
-
-  .ask-head {
-    padding: 18px 22px 15px;
-  }
-
-  .ask-messages {
-    padding: 20px 22px 8px;
-  }
-
-  .ask-form {
-    margin: 14px 22px 18px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ask-panel {
     animation: none;

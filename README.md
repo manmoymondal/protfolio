@@ -57,7 +57,7 @@ A grounded portfolio assistant that answers visitor questions about Manmoy using
 availability, and contact info. It refuses off-topic questions, says when something
 is not mentioned on the site, cites only the sections its answer actually used,
 streams its answers with follow-up suggestions and action links, and adapts from a
-desktop side panel to a full-screen mobile chat.
+growing floating desktop window to a full-screen mobile chat.
 
 ## What it does (feature list)
 
@@ -151,18 +151,16 @@ desktop side panel to a full-screen mobile chat.
 - **⌘K access**: command palette entry **“Ask AI about Manmoy”** opens the assistant
   and focuses the input.
 - **Responsive layout** (rendered through a React portal to `document.body`):
-  - **Desktop (≥1440px)**: fixed right-side panel, 400px wide, full height. No
-    overlay, blur, or dimming — the page scrolls normally, and the chat stays open
+  - **Desktop / tablet (≥641px)**: floating bottom-right window (max 400px wide).
+    It opens at a comfortable medium height (~520px) and grows smoothly with the
+    conversation up to 760px or the viewport height, then scrolls internally. No
+    overlay, blur, or dimming — the page stays scrollable and the chat stays open
     while you browse projects and sections.
-  - **Tablet / small laptop (641–1439px)**: floating bottom-right window (max 400px
-    wide). It opens at a comfortable medium height (~520px) and grows smoothly with
-    the conversation up to 760px or the viewport height, then scrolls internally.
-    No page overlay; page stays scrollable.
   - **Mobile (≤640px)**: full-screen chat. Body scroll locks while open.
 - **Glossy panel styling**: theme-aware surface, soft top sheen, subtle border,
   layered shadow; readable in both obsidian and parchment themes.
-- **Calm entrance animation**: floating scale/fade (`0.97 → 1`), mobile fade/slide,
-  desktop slide-in from the right; respects `prefers-reduced-motion`.
+- **Calm entrance animation**: floating scale/fade (`0.97 → 1`), mobile fade/slide;
+  respects `prefers-reduced-motion`.
 - **Empty state**: greeting above the suggestions — “Hi! I can answer questions
   about Manmoy's projects, skills and availability.” — followed by “Suggested
   questions”:
@@ -212,7 +210,7 @@ desktop side panel to a full-screen mobile chat.
 │   └─ CommandPalette   ("Ask AI about Manmoy" via ⌘K)               │
 │                                                                    │
 │  AskAI.jsx                                                         │
-│   ├─ Portal panel: desktop side panel / tablet floating window /  │
+│   ├─ Portal panel: floating corner window (grows with chat) /     │
 │   │  mobile full-screen; no dimming overlay, page stays scrollable │
 │   ├─ Greeting + suggested chips / chat messages / input            │
 │   ├─ Source links, action links, follow-up chips, clickable email  │
@@ -265,7 +263,7 @@ sequenceDiagram
     participant Groq as Groq API (stream)
 
     Visitor->>UI: Click "Ask AI" / ⌘K command / suggestion
-    UI->>UI: Open side panel (desktop) / floating window / full screen (mobile)
+    UI->>UI: Open growing floating window (desktop/tablet) / full screen (mobile)
     UI->>UI: Focus input; lock page scroll only on mobile
     Visitor->>UI: Type question and send
     UI->>API: POST /api/ask { messages: last 6 turns }
@@ -569,7 +567,7 @@ npx vercel deploy --prod
 | `api/ask.js` | Vercel serverless handler: knowledge chunks, embedding index, hybrid retrieval, prompt/schema builder, Groq structured streaming client, source/action/follow-up builders, refusal gate, model fallback, extractive fallback, rate limiting, NDJSON protocol |
 | `src/components/AskAI.jsx` | Corner `Ask AI` spark pill, responsive portal panel (side / floating / full-screen), greeting + suggestions, chat state, NDJSON streaming reader, smooth reveal pump, clickable email linkification, sources/actions/follow-ups, error/fallback notes, keyboard/Esc/mobile scroll handling |
 | `src/App.jsx` | Holds `askOpen` state, wraps handlers in `useCallback`, mounts `<AskAI>` inside `.hud`, adds “Ask AI about Manmoy” to ⌘K commands |
-| `src/index.css` | `.ask-toggle`, `.ask-panel` responsive layout (≥1440px right panel, 641–1439px floating window, ≤640px full screen), chat/chips/sources/actions/follow-ups/form/caret/typing styles, light-theme overrides, reduced-motion rules |
+| `src/index.css` | `.ask-toggle`, `.ask-panel` responsive layout (≥641px floating window that grows with chat, ≤640px full screen), chat/chips/sources/actions/follow-ups/form/caret/typing styles, light-theme overrides, reduced-motion rules |
 | `vite.config.js` | Dev plugin serving `/api/ask` via the same `api/ask.js` handler and loading `GROQ_API_KEY` from `.env.local` |
 | `src/data/projects.js` | Source of truth for the 6 project chunks (auto-synced into knowledge) and `View <project>` action URLs |
 

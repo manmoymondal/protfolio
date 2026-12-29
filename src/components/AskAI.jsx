@@ -9,7 +9,7 @@ const SUGGESTIONS = [
 ];
 
 const MOBILE_QUERY = "(max-width: 640px)";
-const FLOATING_QUERY = "(min-width: 641px) and (max-width: 1439px)";
+const FLOATING_QUERY = "(min-width: 641px)";
 const FLOATING_MIN_HEIGHT = 520;
 const FLOATING_MAX_HEIGHT = 760;
 const FLOATING_MARGIN = 36;
