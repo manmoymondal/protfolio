@@ -38,6 +38,7 @@ html.theme-dark {
   --accent-ring: rgba(224, 79, 51, 0.42);
 
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --nav-h: 52px;
@@ -381,7 +382,7 @@ html.is-preloading body {
 
 .preloader-name {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-weight: 400;
   font-size: clamp(3.4rem, 8.4vw, 7.6rem);
   line-height: 0.84;
@@ -407,7 +408,7 @@ html.is-preloading body {
 
 .preloader-role {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-style: italic;
   font-size: clamp(1.2rem, 2.5vw, 2rem);
   line-height: 1.1;
@@ -774,7 +775,7 @@ html.is-preloading body {
 }
 
 .hero-name {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-weight: 400;
   font-size: clamp(4.5rem, 10vw, 10rem);
   line-height: 0.8;
@@ -798,7 +799,7 @@ html.is-preloading body {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
   font-size: clamp(1.55rem, 3.3vw, 2.7rem);
@@ -1053,7 +1054,7 @@ html.theme-light .hero-art img {
 
 .editorial-section-title {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: clamp(3rem, 5vw, 4.8rem);
   font-style: italic;
   font-weight: 400;
@@ -1286,7 +1287,7 @@ html.theme-light .stack-groq-icon {
 .pt-title {
   display: block;
   min-width: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: clamp(1.35rem, 2.1vw, 1.9rem);
   line-height: 1.1;
   text-align: left;
@@ -1405,7 +1406,7 @@ html.theme-light .stack-groq-icon {
 }
 
 .plate-index {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: clamp(4.6rem, 7.6vw, 7.2rem);
   line-height: 0.8;
   letter-spacing: -0.02em;
@@ -1433,7 +1434,7 @@ html.theme-light .stack-groq-icon {
 }
 
 .plate-name {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: clamp(1.3rem, 2vw, 1.65rem);
   line-height: 1.05;
   color: var(--text);
@@ -1548,7 +1549,7 @@ html.theme-light .stack-groq-icon {
 }
 
 .activity-heading {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-weight: 400;
   font-size: clamp(2rem, 3.5vw, 3.1rem);
   line-height: 1;
@@ -1591,7 +1592,7 @@ html.theme-light .stack-groq-icon {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: clamp(2rem, 3vw, 2.7rem);
   line-height: 1;
   letter-spacing: -0.02em;
@@ -1886,7 +1887,7 @@ html.theme-light .stack-groq-icon {
 }
 
 .contact-heading {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-weight: 400;
   font-style: italic;
   font-size: clamp(2.9rem, 7vw, 6.4rem);
@@ -1911,7 +1912,7 @@ html.theme-light .stack-groq-icon {
   gap: 14px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--rule-strong);
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-style: italic;
   font-size: clamp(1.35rem, 3.6vw, 3rem);
   line-height: 1.1;
@@ -2223,7 +2224,7 @@ html.theme-light .stack-groq-icon {
 .sound-prompt-title {
   max-width: 20ch;
   margin-bottom: 6px;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-weight: 400;
   font-size: 1.42rem;
   line-height: 1.12;
@@ -2430,7 +2431,7 @@ html.theme-light .stack-groq-icon {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: 0.92rem;
   color: var(--text);
 }
@@ -2541,7 +2542,7 @@ html.theme-light .stack-groq-icon {
 }
 
 .player-list-title {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: 1rem;
   line-height: 1.2;
 }
@@ -3291,7 +3292,7 @@ html.theme-light .ask-panel {
 
 .ask-greeting {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 400;
   line-height: 1.28;
