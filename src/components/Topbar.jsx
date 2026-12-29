@@ -77,21 +77,27 @@ export default function Topbar({ onPaletteToggle }) {
             type="button"
             className="palette-btn"
             onClick={onPaletteToggle}
-            aria-label="Open command palette"
-            title="Command palette"
+            aria-label="Search site and commands"
+            title="Search (⌘K)"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="m16 16 4.5 4.5" />
-            </svg>
-            <span className="palette-btn-label">⌘K</span>
+            <span className="palette-btn-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              >
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4.5 4.5" />
+              </svg>
+            </span>
+            <span className="palette-btn-divider" aria-hidden="true" />
+            <span className="palette-btn-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
           </button>
 
           <HangingWireToggle />

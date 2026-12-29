@@ -337,13 +337,42 @@ html.is-preloading body {
     transparent 62%
   );
   color: var(--text);
-  transition: transform 0.8s var(--ease);
+  transition: transform 0.78s cubic-bezier(0.76, 0, 0.24, 1);
   will-change: transform;
+}
+
+.preloader::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
 }
 
 .preloader.is-leaving {
   transform: translateY(-100%);
   pointer-events: none;
+}
+
+.preloader.is-leaving::after {
+  opacity: 0.9;
+}
+
+.preloader.is-leaving .preloader-center {
+  transform: translateY(-5vh);
+  opacity: 0;
+  transition: transform 0.72s var(--ease), opacity 0.5s ease;
+}
+
+.preloader.is-leaving .preloader-top,
+.preloader.is-leaving .preloader-track {
+  opacity: 0;
+  transition: opacity 0.28s ease;
 }
 
 .preloader-top {
@@ -352,22 +381,39 @@ html.is-preloading body {
   align-items: center;
   gap: 16px;
   font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
+  font-size: clamp(0.68rem, 0.86vw, 0.78rem);
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--muted);
+  opacity: 0;
+  transform: translateY(-8px);
+  animation: preTopIn 0.55s var(--ease) 0.05s forwards;
+}
+
+@keyframes preTopIn {
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .preloader-status {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   color: var(--text);
 }
 
+.preloader-percent {
+  min-width: 3.1em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 .preloader-dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--accent);
   animation: preDot 1.1s ease-in-out infinite;
@@ -419,24 +465,43 @@ html.is-preloading body {
 
 .preloader-track {
   position: relative;
-  height: 2px;
+  height: 1px;
   background: var(--rule);
-  overflow: hidden;
+  opacity: 0;
+  animation: preFadeIn 0.5s var(--ease) 0.3s forwards;
 }
 
 .preloader-bar {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), #f0927c);
+  animation: preBar 1.15s cubic-bezier(0.65, 0, 0.35, 1) 0.1s forwards;
+}
+
+.preloader-bar::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--accent);
-  transform-origin: left center;
-  transform: scaleX(0);
-  animation: preBar 1.25s var(--ease) forwards;
+  transform: translate(50%, -50%);
+  box-shadow: 0 0 12px var(--accent), 0 0 24px var(--accent-ring);
 }
 
 @keyframes preNameIn {
   to {
     transform: translateY(0);
   }
+}
+
+.preloader-center {
+  transition: transform 0.55s var(--ease), opacity 0.4s ease;
 }
 
 @keyframes preFadeIn {
@@ -452,10 +517,10 @@ html.is-preloading body {
 
 @keyframes preBar {
   from {
-    transform: scaleX(0);
+    width: 0;
   }
   to {
-    transform: scaleX(1);
+    width: 100%;
   }
 }
 
@@ -603,39 +668,151 @@ html.is-preloading body {
 }
 
 .palette-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 12px;
+  gap: 8px;
+  height: 40px;
+  padding: 0 10px 0 6px;
   border: 1px solid var(--glass-border);
-  border-radius: 4px;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  border-radius: 9px;
+  background: linear-gradient(180deg, var(--glass-bg-strong), var(--glass-bg));
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(0, 0, 0, 0.16);
   font-family: var(--font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
   color: var(--text);
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  transition:
+    border-color 0.22s var(--ease),
+    box-shadow 0.25s var(--ease),
+    transform 0.22s var(--ease);
+  overflow: hidden;
 }
 
-.palette-btn svg {
-  width: 15px;
-  height: 15px;
-  color: var(--muted);
-  transition: color 0.2s var(--ease);
+.palette-btn::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px auto;
+  height: 46%;
+  border-radius: 8px 8px 12px 12px;
+  background: linear-gradient(180deg, var(--glass-highlight), transparent 82%);
+  pointer-events: none;
 }
 
-.palette-btn:hover {
-  color: var(--text);
-  border-color: var(--rule-strong);
-  background: var(--glass-bg-strong);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 6px 16px -10px rgba(0, 0, 0, 0.6);
-}
-
-.palette-btn:hover svg {
+.palette-btn-icon {
+  position: relative;
+  z-index: 1;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid var(--accent-ring);
+  background: linear-gradient(180deg, var(--accent-soft), transparent);
   color: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: background-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.palette-btn-icon svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  transition: transform 0.22s var(--ease);
+}
+
+.palette-btn-divider {
+  position: relative;
+  z-index: 1;
+  width: 1px;
+  height: 17px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--glass-border) 22%,
+    var(--glass-border) 78%,
+    transparent
+  );
+}
+
+.palette-btn-dots {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 2px;
+}
+
+.palette-btn-dots span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.8;
+  transition: background-color 0.22s var(--ease), opacity 0.22s var(--ease);
+}
+
+.palette-btn:hover,
+.palette-btn:focus-visible {
+  border-color: var(--rule-strong);
+  transform: translateY(-1px);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(0, 0, 0, 0.16),
+    0 0 22px -8px var(--accent-ring);
+}
+
+.palette-btn:hover .palette-btn-icon,
+.palette-btn:focus-visible .palette-btn-icon {
+  background: linear-gradient(180deg, var(--accent-soft), var(--accent-soft));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 16px -6px var(--accent-ring);
+}
+
+.palette-btn:hover .palette-btn-icon svg,
+.palette-btn:focus-visible .palette-btn-icon svg {
+  transform: scale(1.08);
+}
+
+.palette-btn:hover .palette-btn-dots span,
+.palette-btn:focus-visible .palette-btn-dots span {
+  background: var(--accent);
+  opacity: 1;
+  animation: paletteDot 0.55s var(--ease) both;
+}
+
+.palette-btn:hover .palette-btn-dots span:nth-child(2),
+.palette-btn:focus-visible .palette-btn-dots span:nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.palette-btn:hover .palette-btn-dots span:nth-child(3),
+.palette-btn:focus-visible .palette-btn-dots span:nth-child(3) {
+  animation-delay: 0.14s;
+}
+
+@keyframes paletteDot {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.palette-btn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
 }
 
 /* Hanging pull-cord theme switch ------------------------------------------------ */
@@ -3016,6 +3193,14 @@ html.theme-light .command-palette {
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
+@media (max-width: 520px) {
+  .preloader-top {
+    gap: 10px;
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+  }
+}
+
 @media (max-width: 1024px) {
   :root {
     --nav-h: 52px;
@@ -3219,7 +3404,12 @@ html.theme-light .command-palette {
 }
 
 @media (max-width: 480px) {
-  .palette-btn-label {
+  .palette-btn {
+    padding: 0 5px;
+  }
+
+  .palette-btn-dots,
+  .palette-btn-divider {
     display: none;
   }
 

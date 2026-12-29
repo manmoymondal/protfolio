@@ -20,7 +20,24 @@ function notifyReady() {
 
 export default function Preloader() {
   const [phase, setPhase] = useState(() => (prefersReducedMotion() ? "done" : "intro"));
+  const [progress, setProgress] = useState(0);
   const reducedRef = useRef(phase === "done");
+
+  useEffect(() => {
+    if (reducedRef.current) return undefined;
+
+    let frame = 0;
+    const start = performance.now();
+
+    const tick = (now) => {
+      const next = Math.min(1, (now - start) / MIN_SHOW_MS);
+      setProgress(Math.round(next * 100));
+      if (next < 1) frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     if (reducedRef.current) {
@@ -82,7 +99,10 @@ export default function Preloader() {
         <span>Manmoy Mondal — Portfolio</span>
         <span className="preloader-status">
           <span className="preloader-dot" />
-          Loading
+          <span>Loading</span>
+          <span className="preloader-percent">
+            0x{Math.round((progress / 100) * 255).toString(16).toUpperCase().padStart(2, "0")}
+          </span>
         </span>
       </div>
 
