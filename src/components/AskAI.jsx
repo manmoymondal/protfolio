@@ -437,18 +437,23 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
         aria-controls="ask-panel"
         aria-label="Ask AI about Manmoy"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 3.5 13.9 9.6 20 11.5l-6.1 1.9L12 19.5l-1.9-6.1L4 11.5l6.1-1.9L12 3.5Z" />
-        </svg>
-        <span>Ask AI</span>
+        <span className="ask-toggle-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M10.4 3.4 12.1 8.5 17.2 10.2 12.1 11.9 10.4 17 8.7 11.9 3.6 10.2 8.7 8.5 10.4 3.4Z"
+              fill="currentColor"
+            />
+            <path
+              d="M18.1 13.9 18.9 16.2 21.2 17 18.9 17.8 18.1 20.1 17.3 17.8 15 17 17.3 16.2 18.1 13.9Z"
+              fill="currentColor"
+              opacity="0.82"
+            />
+          </svg>
+        </span>
+        <span className="ask-toggle-copy">
+          <span className="ask-toggle-title">Ask AI</span>
+          <span className="ask-toggle-sub">Portfolio assistant</span>
+        </span>
       </button>
 
       {isOpen &&

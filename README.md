@@ -146,8 +146,8 @@ desktop side panel to a full-screen mobile chat.
   shows “Connection interrupted — ask again for a complete answer.”
 
 ### Interface & UX
-- **Corner entry**: small `✦ ASK AI` pill in the bottom-right `.hud`, beside the
-  `3D: ON` toggle. It never opens automatically.
+- **Corner entry**: warm vermilion-spark pill with an `Ask AI` / `Portfolio
+  assistant` label in the bottom-right `.hud`. It never opens automatically.
 - **⌘K access**: command palette entry **“Ask AI about Manmoy”** opens the assistant
   and focuses the input.
 - **Responsive layout** (rendered through a React portal to `document.body`):
@@ -208,7 +208,7 @@ desktop side panel to a full-screen mobile chat.
 ```text
 ┌───────────────────────────── Browser ──────────────────────────────┐
 │  App.jsx                                                           │
-│   ├─ .hud → AskAI.jsx  ("✦ ASK AI" corner pill)                    │
+│   ├─ .hud → AskAI.jsx  ("Ask AI" spark pill in corner)             │
 │   └─ CommandPalette   ("Ask AI about Manmoy" via ⌘K)               │
 │                                                                    │
 │  AskAI.jsx                                                         │
@@ -567,7 +567,7 @@ npx vercel deploy --prod
 | File | Role |
 | --- | --- |
 | `api/ask.js` | Vercel serverless handler: knowledge chunks, embedding index, hybrid retrieval, prompt/schema builder, Groq structured streaming client, source/action/follow-up builders, refusal gate, model fallback, extractive fallback, rate limiting, NDJSON protocol |
-| `src/components/AskAI.jsx` | Corner `Ask AI` pill, responsive portal panel (side / floating / full-screen), greeting + suggestions, chat state, NDJSON streaming reader, smooth reveal pump, clickable email linkification, sources/actions/follow-ups, error/fallback notes, keyboard/Esc/mobile scroll handling |
+| `src/components/AskAI.jsx` | Corner `Ask AI` spark pill, responsive portal panel (side / floating / full-screen), greeting + suggestions, chat state, NDJSON streaming reader, smooth reveal pump, clickable email linkification, sources/actions/follow-ups, error/fallback notes, keyboard/Esc/mobile scroll handling |
 | `src/App.jsx` | Holds `askOpen` state, wraps handlers in `useCallback`, mounts `<AskAI>` inside `.hud`, adds “Ask AI about Manmoy” to ⌘K commands |
 | `src/index.css` | `.ask-toggle`, `.ask-panel` responsive layout (≥1440px right panel, 641–1439px floating window, ≤640px full screen), chat/chips/sources/actions/follow-ups/form/caret/typing styles, light-theme overrides, reduced-motion rules |
 | `vite.config.js` | Dev plugin serving `/api/ask` via the same `api/ask.js` handler and loading `GROQ_API_KEY` from `.env.local` |

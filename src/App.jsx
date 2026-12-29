@@ -10,7 +10,6 @@ import Projects from "./components/Projects";
 import Activity from "./components/Activity";
 import Contact from "./components/Contact";
 import Toast from "./components/Toast";
-import BG3DToggle from "./components/BG3DToggle";
 import CommandPalette from "./components/CommandPalette";
 import Dock from "./components/Dock";
 import MusicPlayer from "./components/MusicPlayer";
@@ -197,7 +196,6 @@ function Portfolio() {
 
       <div className="hud">
         <AskAI isOpen={askOpen} onOpen={openAsk} onClose={closeAsk} />
-        <BG3DToggle mode={bgMode} onCycle={cycleBg} />
       </div>
 
       <Dock />
