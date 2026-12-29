@@ -3184,17 +3184,6 @@ html.theme-light .ask-panel {
   }
 }
 
-@keyframes askMobileIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes askSideIn {
   from {
     opacity: 0;
@@ -3632,40 +3621,25 @@ html.theme-light .ask-panel {
   cursor: default;
 }
 
-/* Mobile — full screen. */
+/* Small screens — same growable floating window, slightly tighter spacing. */
 @media (max-width: 640px) {
   .ask-panel {
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    max-height: none;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    animation: askMobileIn 0.28s cubic-bezier(0.22, 0.9, 0.3, 1);
-  }
-
-  .ask-panel.has-chat {
-    height: 100vh;
-    height: 100dvh;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: min(400px, calc(100vw - 24px));
+    max-height: min(760px, calc(100dvh - 24px));
   }
 
   .ask-head {
-    padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+    padding: 14px 16px 12px;
   }
 
   .ask-empty {
-    flex: 1;
-    justify-content: flex-start;
-    padding: 26px 18px 16px;
+    padding: 22px 18px 8px;
   }
 
   .ask-greeting {
-    font-size: 1.4rem;
+    font-size: 1.35rem;
   }
 
   .ask-messages {

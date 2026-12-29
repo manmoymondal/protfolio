@@ -56,8 +56,8 @@ A grounded portfolio assistant that answers visitor questions about Manmoy using
 **only** facts from this portfolio — bio, stack, projects, GitHub activity,
 availability, and contact info. It refuses off-topic questions, says when something
 is not mentioned on the site, cites only the sections its answer actually used,
-streams its answers with follow-up suggestions and action links, and adapts from a
-growing floating desktop window to a full-screen mobile chat.
+streams its answers with follow-up suggestions and action links in a growing
+floating window at every viewport width.
 
 ## What it does (feature list)
 
@@ -151,16 +151,15 @@ growing floating desktop window to a full-screen mobile chat.
 - **⌘K access**: command palette entry **“Ask AI about Manmoy”** opens the assistant
   and focuses the input.
 - **Responsive layout** (rendered through a React portal to `document.body`):
-  - **Desktop / tablet (≥641px)**: floating bottom-right window (max 400px wide).
-    It opens at a comfortable medium height (~520px) and grows smoothly with the
-    conversation up to 760px or the viewport height, then scrolls internally. No
-    overlay, blur, or dimming — the page stays scrollable and the chat stays open
-    while you browse projects and sections.
-  - **Mobile (≤640px)**: full-screen chat. Body scroll locks while open.
+  - **All widths**: floating bottom-right window (max 400px wide, 24px side
+    margins on small screens). It opens at a comfortable medium height (~520px)
+    and grows smoothly with the conversation up to 760px or the viewport height,
+    then scrolls internally. No overlay, blur, or dimming — the page stays
+    scrollable and the chat stays open while you browse projects and sections.
 - **Glossy panel styling**: theme-aware surface, soft top sheen, subtle border,
   layered shadow; readable in both obsidian and parchment themes.
-- **Calm entrance animation**: floating scale/fade (`0.97 → 1`), mobile fade/slide;
-  respects `prefers-reduced-motion`.
+- **Calm entrance animation**: floating scale/fade (`0.97 → 1`); respects
+  `prefers-reduced-motion`.
 - **Empty state**: greeting above the suggestions — “Hi! I can answer questions
   about Manmoy's projects, skills and availability.” — followed by “Suggested
   questions”:
@@ -174,11 +173,11 @@ growing floating desktop window to a full-screen mobile chat.
   `View Sentinel-IAM`, `GitHub`, and `Email Manmoy` appear under the latest answer.
 - **Readable chat layout**: user bubbles on the right, assistant answers full width,
   auto-scroll to newest message, `aria-live="polite"`, dialog semantics
-  (`role="dialog"`, `aria-modal` only on full-screen mobile).
+  (`role="dialog"`).
 - **Source links** under each answer (up to 3, only sections actually used):
   internal `#section` links let the page scroll while the panel stays open on
-  desktop/tablet; on mobile the chat closes, scrolls to the section, and keeps the
-  conversation for when it reopens. External links open in a new tab with
+  larger screens; on small screens (≤640px) the chat closes, scrolls to the
+  section, and keeps the conversation for when it reopens. External links open in a new tab with
   `noopener noreferrer`.
 - **Controls**: input max length 300 chars, vermilion send button, send disabled
   while loading/streaming; close with `×` or `Esc`; conversation state persists
@@ -210,8 +209,8 @@ growing floating desktop window to a full-screen mobile chat.
 │   └─ CommandPalette   ("Ask AI about Manmoy" via ⌘K)               │
 │                                                                    │
 │  AskAI.jsx                                                         │
-│   ├─ Portal panel: floating corner window (grows with chat) /     │
-│   │  mobile full-screen; no dimming overlay, page stays scrollable │
+│   ├─ Portal panel: floating corner window at every width, grows   │
+│   │  with chat; no dimming overlay, page stays scrollable          │
 │   ├─ Greeting + suggested chips / chat messages / input            │
 │   ├─ Source links, action links, follow-up chips, clickable email  │
 │   └─ fetch POST /api/ask { messages: [{ role, content }] }         │
@@ -263,8 +262,8 @@ sequenceDiagram
     participant Groq as Groq API (stream)
 
     Visitor->>UI: Click "Ask AI" / ⌘K command / suggestion
-    UI->>UI: Open growing floating window (desktop/tablet) / full screen (mobile)
-    UI->>UI: Focus input; lock page scroll only on mobile
+    UI->>UI: Open growing floating window (all viewport widths)
+    UI->>UI: Focus input; page stays scrollable
     Visitor->>UI: Type question and send
     UI->>API: POST /api/ask { messages: last 6 turns }
     API->>API: Validate + rate limit
@@ -565,9 +564,9 @@ npx vercel deploy --prod
 | File | Role |
 | --- | --- |
 | `api/ask.js` | Vercel serverless handler: knowledge chunks, embedding index, hybrid retrieval, prompt/schema builder, Groq structured streaming client, source/action/follow-up builders, refusal gate, model fallback, extractive fallback, rate limiting, NDJSON protocol |
-| `src/components/AskAI.jsx` | Corner `Ask AI` spark pill, responsive portal panel (side / floating / full-screen), greeting + suggestions, chat state, NDJSON streaming reader, smooth reveal pump, clickable email linkification, sources/actions/follow-ups, error/fallback notes, keyboard/Esc/mobile scroll handling |
+| `src/components/AskAI.jsx` | Corner `Ask AI` spark pill, portal floating panel that grows with chat at every width, greeting + suggestions, chat state, NDJSON streaming reader, smooth reveal pump, clickable email linkification, sources/actions/follow-ups, error/fallback notes, keyboard/Esc/small-screen scroll handling |
 | `src/App.jsx` | Holds `askOpen` state, wraps handlers in `useCallback`, mounts `<AskAI>` inside `.hud`, adds “Ask AI about Manmoy” to ⌘K commands |
-| `src/index.css` | `.ask-toggle`, `.ask-panel` responsive layout (≥641px floating window that grows with chat, ≤640px full screen), chat/chips/sources/actions/follow-ups/form/caret/typing styles, light-theme overrides, reduced-motion rules |
+| `src/index.css` | `.ask-toggle`, `.ask-panel` floating window that grows with chat at every width, chat/chips/sources/actions/follow-ups/form/caret/typing styles, light-theme overrides, reduced-motion rules |
 | `vite.config.js` | Dev plugin serving `/api/ask` via the same `api/ask.js` handler and loading `GROQ_API_KEY` from `.env.local` |
 | `src/data/projects.js` | Source of truth for the 6 project chunks (auto-synced into knowledge) and `View <project>` action URLs |
 

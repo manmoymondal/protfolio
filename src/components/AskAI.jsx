@@ -9,7 +9,6 @@ const SUGGESTIONS = [
 ];
 
 const MOBILE_QUERY = "(max-width: 640px)";
-const FLOATING_QUERY = "(min-width: 641px)";
 const FLOATING_MIN_HEIGHT = 520;
 const FLOATING_MAX_HEIGHT = 760;
 const FLOATING_MARGIN = 36;
@@ -66,7 +65,6 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
   const [loading, setLoading] = useState(false);
   const [floatingHeight, setFloatingHeight] = useState(null);
   const isMobile = useIsMobile();
-  const isFloating = useMediaQuery(FLOATING_QUERY);
 
   const inputRef = useRef(null);
   const listRef = useRef(null);
@@ -80,10 +78,10 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
   const doneInfoRef = useRef(null);
   const pumpRef = useRef(null);
 
-  // Floating window (tablet / small laptop): start at a comfortable medium
+  // Floating window at every viewport width: start at a comfortable medium
   // height and grow with the conversation, capping at the viewport or 760px.
   const measureFloatingHeight = useCallback(() => {
-    if (!isOpen || !isFloating) return;
+    if (!isOpen) return;
     const head = headRef.current;
     const form = formRef.current;
     if (!head || !form) return;
@@ -113,10 +111,10 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     const naturalHeight = Math.ceil(head.offsetHeight + contentHeight + formHeight + 2);
     const next = Math.max(minHeight, Math.min(maxHeight, naturalHeight));
     setFloatingHeight((previous) => (previous === next ? previous : next));
-  }, [isOpen, isFloating]);
+  }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen || !isFloating) return undefined;
+    if (!isOpen) return undefined;
     const update = () => measureFloatingHeight();
     const frame = requestAnimationFrame(update);
     const observer =
@@ -130,11 +128,10 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
       observer?.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [isOpen, isFloating, measureFloatingHeight, messages.length]);
+  }, [isOpen, measureFloatingHeight, messages.length]);
 
-  // Focus the input while open, close on Escape, and lock page scroll only on
-  // mobile (where the assistant is full screen). Desktop and floating modes
-  // leave the page scrollable and unblurred.
+  // Focus the input while open, close on Escape. The page stays scrollable and
+  // unblurred at every size.
   useEffect(() => {
     if (!isOpen) return undefined;
     const frame = requestAnimationFrame(() => inputRef.current?.focus());
@@ -145,15 +142,12 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
       }
     };
     window.addEventListener("keydown", onKey);
-    const previousOverflow = document.body.style.overflow;
-    if (isMobile) document.body.style.overflow = "hidden";
 
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("keydown", onKey);
-      if (isMobile) document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen, isMobile, onClose]);
+  }, [isOpen, onClose]);
 
   // Keep the newest message in view.
   useEffect(() => {
@@ -468,7 +462,6 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
                 : undefined
             }
             role="dialog"
-            aria-modal={isMobile ? "true" : undefined}
             aria-label="Ask AI about Manmoy"
           >
             <div className="ask-head" ref={headRef}>
