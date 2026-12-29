@@ -37,6 +37,8 @@ button or the ⌘K command palette. It answers only from the portfolio facts
 (bio, stack, projects, availability, contact) and cites its sources.
 
 - Endpoint: `api/ask.js` (Vercel serverless function, also served in `npm run dev` via Vite middleware)
+- Retrieval: hybrid embeddings + lexical. Embeddings are built in-function (feature-hashed word / char-ngram / bigram vectors, TF-IDF weighted, query expansion, cosine similarity) — no external embedding API or extra key
+- Streaming: responses stream as NDJSON (`meta` → `delta`* → `done`), rendered token by token with a caret
 - Model: Groq chat completions (`openai/gpt-oss-120b`, falls back to `openai/gpt-oss-20b`; override with `GROQ_MODEL`)
 - Env: `GROQ_API_KEY` (server-side only — set it in `.env.local` for local dev and in the Vercel project for production)
 - No key / upstream failure: returns a short extractive answer from the knowledge base instead of erroring

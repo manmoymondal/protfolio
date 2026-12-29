@@ -3327,6 +3327,27 @@ html.theme-light .ask-panel {
   overflow-wrap: anywhere;
 }
 
+.ask-cursor {
+  display: inline-block;
+  width: 0.34em;
+  height: 1.02em;
+  margin-left: 2px;
+  vertical-align: -0.14em;
+  border-radius: 1px;
+  background: var(--accent);
+  animation: askCaret 0.9s steps(2, start) infinite;
+}
+
+@keyframes askCaret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
 .ask-msg-note {
   font-family: var(--font-mono);
   font-size: 0.56rem;
@@ -3550,7 +3571,8 @@ html.theme-light .ask-panel {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-typing span {
+  .ask-typing span,
+  .ask-cursor {
     animation: none;
   }
 }

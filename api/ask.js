@@ -202,6 +202,8 @@ const STOP_WORDS = new Set([
   "manmoy", "manmoy's", "please", "any", "some", "all", "list", "explain",
   "please", "hello", "hi", "hey", "thanks", "thank", "more", "also", "just",
   "go", "goes", "going", "get", "got", "like", "want", "need", "make",
+  "used", "mean", "means", "thing", "things", "good", "best", "strongest",
+  "main", "mainly", "currently", "now", "still", "really", "very", "much",
 ]);
 
 function tokenize(text) {
@@ -221,30 +223,244 @@ function hasToken(haystack, token) {
   return haystack.includes(token);
 }
 
+/* --------------------------------------------------------------------------
+   Embedding retrieval (local, dependency-free)
+   Feature-hashed word / char-ngram / bigram vectors with TF-IDF weighting,
+   query expansion for portfolio concepts, and cosine similarity. Precomputed
+   once per cold start — no external embedding API or extra key required.
+   -------------------------------------------------------------------------- */
+const EMBED_DIM = 512;
+
+const QUERY_EXPANSIONS = {
+  hire: ["available", "availability", "internship", "freelance", "contact", "email"],
+  hiring: ["available", "availability", "internship", "freelance", "contact", "email"],
+  recruit: ["available", "availability", "internship", "freelance", "contact"],
+  job: ["available", "availability", "internship", "freelance"],
+  freelance: ["available", "availability", "internship", "hire", "contact"],
+  freelancing: ["freelance", "available", "availability", "contact"],
+  internship: ["available", "availability", "freelance", "hire"],
+  internships: ["internship", "available", "availability", "freelance"],
+  open: ["available", "availability", "status"],
+  available: ["availability", "open", "internship", "freelance"],
+  availability: ["available", "open", "status", "internship", "freelance"],
+  contact: ["email", "github", "twitter", "reach", "connect"],
+  reach: ["contact", "email", "github", "twitter"],
+  email: ["contact", "mail"],
+  mail: ["email", "contact"],
+  message: ["contact", "email"],
+  connect: ["contact", "email", "github", "twitter"],
+  database: ["postgresql", "mongodb", "prisma", "redis", "mongoose", "neon", "sql"],
+  db: ["database", "postgresql", "mongodb", "prisma", "redis"],
+  data: ["database", "postgresql", "mongodb", "prisma", "redis"],
+  storage: ["database", "postgresql", "mongodb", "redis"],
+  auth: ["identity", "jwt", "rbac", "webauthn", "security"],
+  authentication: ["auth", "identity", "jwt", "webauthn"],
+  authorization: ["auth", "rbac", "jwt", "identity"],
+  security: ["auth", "identity", "jwt", "webauthn", "rbac"],
+  login: ["auth", "identity", "webauthn", "jwt"],
+  passkey: ["webauthn", "auth", "identity"],
+  passkeys: ["webauthn", "auth", "identity"],
+  ai: ["llm", "rag", "agents", "langgraph", "langchain"],
+  llm: ["ai", "rag", "agents", "langgraph", "prompt"],
+  llms: ["llm", "ai", "rag", "agents"],
+  agent: ["agents", "ai", "langgraph", "langchain"],
+  agents: ["agent", "ai", "langgraph", "langchain"],
+  agentic: ["agents", "ai", "langgraph"],
+  rag: ["ai", "llm", "embeddings", "agents"],
+  chatbot: ["ai", "assistant", "rag"],
+  backend: ["node.js", "express", "server", "apis", "data"],
+  server: ["backend", "node.js", "express"],
+  api: ["apis", "rest", "backend"],
+  apis: ["api", "rest", "backend"],
+  frontend: ["web", "html", "css", "socket.io"],
+  web: ["frontend", "html", "css", "react", "vite"],
+  ui: ["web", "css", "html", "theme"],
+  infra: ["infrastructure", "docker", "redis", "linux", "git"],
+  infrastructure: ["docker", "redis", "linux", "git", "github"],
+  devops: ["docker", "linux", "git", "infrastructure"],
+  deploy: ["docker", "linux", "infrastructure"],
+  project: ["projects", "built", "sentinel", "educore", "resume", "devtinder", "sgms"],
+  projects: ["project", "built", "sentinel", "educore", "resume", "devtinder", "sgms"],
+  built: ["projects", "project", "work"],
+  github: ["activity", "contributions", "commits", "open", "source"],
+  contributions: ["github", "activity", "commits", "streak"],
+  activity: ["github", "contributions", "commits", "streak"],
+  location: ["kolkata", "india", "based", "timezone"],
+  based: ["location", "kolkata", "india"],
+  live: ["location", "based", "kolkata", "india"],
+  where: ["location", "kolkata", "india"],
+  skill: ["stack", "tech", "technologies", "tools", "languages"],
+  skills: ["stack", "tech", "technologies", "tools", "languages"],
+  technology: ["stack", "tech", "tools", "skills"],
+  technologies: ["stack", "tech", "tools", "skills"],
+  tech: ["stack", "tools", "skills", "languages"],
+  framework: ["stack", "tech", "tools"],
+  frameworks: ["stack", "tech", "tools"],
+  tool: ["stack", "tech", "tools"],
+  tools: ["stack", "tech", "skills"],
+  experience: ["work", "projects", "built", "background"],
+  background: ["bio", "profile", "about", "developer"],
+  summary: ["bio", "profile", "overview"],
+  resume: ["bio", "projects", "contact"],
+  education: ["bio", "profile"],
+  create: ["built", "projects"],
+  made: ["built", "projects"],
+};
+
+function findExpansions(token) {
+  if (QUERY_EXPANSIONS[token]) return QUERY_EXPANSIONS[token];
+  const candidates = [];
+  if (token.endsWith("ies") && token.length > 4) {
+    candidates.push(`${token.slice(0, -3)}y`);
+  }
+  if (token.endsWith("es") && token.length > 3) {
+    candidates.push(token.slice(0, -2));
+  }
+  if (token.endsWith("s") && token.length > 2) {
+    candidates.push(token.slice(0, -1));
+  }
+  if (token.endsWith("ing") && token.length > 5) {
+    candidates.push(token.slice(0, -3));
+    candidates.push(`${token.slice(0, -3)}e`);
+  }
+  for (const candidate of candidates) {
+    if (QUERY_EXPANSIONS[candidate]) return QUERY_EXPANSIONS[candidate];
+  }
+  return null;
+}
+
+function fnv1a(text) {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function addFeature(features, key, weight) {
+  features.set(key, (features.get(key) || 0) + weight);
+}
+
+function extractFeatures(text) {
+  const tokens = tokenize(text);
+  const features = new Map();
+
+  tokens.forEach((token, index) => {
+    addFeature(features, `w:${token}`, 1);
+
+    // Character n-grams give fuzzy/morphological matching ("postgres" ~ "postgresql").
+    const padded = `^${token}$`;
+    if (padded.length >= 5) {
+      for (let i = 0; i <= padded.length - 4; i += 1) {
+        addFeature(features, `c:${padded.slice(i, i + 4)}`, 0.3);
+      }
+    }
+
+    // Bigrams capture short phrases ("prompt engineering", "open source").
+    if (index > 0) {
+      addFeature(features, `b:${tokens[index - 1]}_${token}`, 0.5);
+    }
+
+    // Concept expansion keeps recall decent when wording differs from the site copy.
+    const expansions = findExpansions(token);
+    if (expansions) {
+      for (const synonym of expansions) {
+        addFeature(features, `w:${synonym}`, 0.75);
+      }
+    }
+  });
+
+  return features;
+}
+
+function buildEmbeddingIndex() {
+  const docs = CHUNKS.map((chunk) =>
+    extractFeatures(
+      // Title and keywords matter more than body copy.
+      `${chunk.title} ${chunk.title} ${chunk.keywords || ""} ${chunk.keywords || ""} ${chunk.text}`
+    )
+  );
+
+  const docFrequency = new Map();
+  for (const features of docs) {
+    for (const key of features.keys()) {
+      docFrequency.set(key, (docFrequency.get(key) || 0) + 1);
+    }
+  }
+
+  const total = docs.length;
+  const idfFor = (key) =>
+    Math.log((total + 1) / ((docFrequency.get(key) || 0) + 1)) + 1;
+
+  const toVector = (features) => {
+    const vector = new Float32Array(EMBED_DIM);
+    for (const [key, count] of features) {
+      const hash = fnv1a(key);
+      const sign = (hash >>> 16) & 1 ? 1 : -1;
+      const weight = (1 + Math.log(count)) * idfFor(key) * sign;
+      vector[hash % EMBED_DIM] += weight;
+    }
+    let norm = 0;
+    for (let i = 0; i < EMBED_DIM; i += 1) norm += vector[i] * vector[i];
+    norm = Math.sqrt(norm) || 1;
+    for (let i = 0; i < EMBED_DIM; i += 1) vector[i] /= norm;
+    return vector;
+  };
+
+  return {
+    vectors: docs.map(toVector),
+    embedQuery: (text) => toVector(extractFeatures(text)),
+  };
+}
+
+const EMBEDDINGS = buildEmbeddingIndex();
+const CORPUS_TEXT = CHUNKS.map(
+  (chunk) => `${chunk.title} ${chunk.keywords || ""} ${chunk.text}`
+)
+  .join(" ")
+  .toLowerCase();
+
+function isTokenCovered(token) {
+  if (hasToken(CORPUS_TEXT, token)) return true;
+  const expansions = findExpansions(token);
+  if (expansions) {
+    return expansions.some((synonym) => hasToken(CORPUS_TEXT, synonym));
+  }
+  return false;
+}
+
+function cosine(a, b) {
+  let dot = 0;
+  for (let i = 0; i < EMBED_DIM; i += 1) dot += a[i] * b[i];
+  return dot;
+}
+
 function retrieve(question) {
   const tokens = [...new Set(tokenize(question))];
   const lowerQuestion = ` ${String(question || "").toLowerCase()} `;
+  const queryVector = EMBEDDINGS.embedQuery(question);
 
-  const scored = CHUNKS.map((chunk) => {
-    let score = 0;
+  const scored = CHUNKS.map((chunk, index) => {
+    let lexical = 0;
     const title = chunk.title.toLowerCase();
     const keywords = chunk.keywords || "";
     const text = chunk.text.toLowerCase();
 
     for (const token of tokens) {
-      if (hasToken(title, token)) score += 4;
-      if (hasToken(text, token)) score += 1.5;
+      if (hasToken(title, token)) lexical += 4;
+      if (hasToken(text, token)) lexical += 1.5;
       // whole-phrase keyword hits (e.g. "prompt engineering", "socket.io")
       for (const kw of keywords.split(/\s+/)) {
         if (kw.length >= 3 && (kw === token || kw.includes(token) && token.length >= 4)) {
-          score += 1;
+          lexical += 1;
         }
       }
       if (
         token.includes(".") &&
         (keywords.includes(token) || text.includes(token))
       ) {
-        score += 3;
+        lexical += 3;
       }
     }
 
@@ -261,20 +477,34 @@ function retrieve(question) {
       "hire",
     ]) {
       if (lowerQuestion.includes(phrase)) {
-        if (keywords.includes(phrase) || text.includes(phrase)) score += 3;
+        if (keywords.includes(phrase) || text.includes(phrase)) lexical += 3;
       }
     }
 
-    return { chunk, score };
-  })
-    .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score);
+    const similarity = cosine(queryVector, EMBEDDINGS.vectors[index]);
+    // Hash collisions can make similarity slightly negative; never let that
+    // cancel real lexical hits.
+    const score = lexical + Math.max(0, similarity) * 20;
+    return { chunk, score, lexical, similarity };
+  }).sort((a, b) => b.score - a.score);
 
-  const picked = scored.slice(0, 4).map((entry) => entry.chunk);
+  const picked = scored
+    .slice(0, 4)
+    .filter((entry) => entry.score >= 1.5)
+    .map((entry) => entry.chunk);
   const bio = CHUNKS[0];
   if (!picked.includes(bio)) picked.unshift(bio);
 
-  return { chunks: picked.slice(0, 5), topScore: scored[0]?.score || 0, tokens };
+  // Off-topic gate for the no-key fallback: every meaningful question token
+  // should be covered by the corpus (directly or via query expansion).
+  const uncovered = tokens.filter((token) => !isTokenCovered(token));
+
+  return {
+    chunks: picked.slice(0, 5),
+    topScore: uncovered.length === 0 ? scored[0]?.score || 0 : 0,
+    topSimilarity: scored[0]?.similarity || 0,
+    tokens,
+  };
 }
 
 function collectSources(chunks) {
@@ -395,16 +625,25 @@ function normalizeAnswer(text) {
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
-async function callGroq(apiKey, messages) {
+async function streamGroq(apiKey, messages, { onDelta, signal } = {}) {
   const models = [
     process.env.GROQ_MODEL || "openai/gpt-oss-120b",
     "openai/gpt-oss-20b",
   ];
   let lastError = null;
+
   for (const model of [...new Set(models.filter(Boolean))]) {
+    let started = false;
+    let full = "";
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30_000);
+    const onClientAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) controller.abort();
+      else signal.addEventListener("abort", onClientAbort, { once: true });
+    }
+
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 18_000);
       const response = await fetch(GROQ_URL, {
         method: "POST",
         headers: {
@@ -415,35 +654,87 @@ async function callGroq(apiKey, messages) {
           model,
           messages,
           temperature: 0.2,
-          max_tokens: 220,
+          max_tokens: 320,
           top_p: 0.9,
+          stream: true,
         }),
         signal: controller.signal,
       });
-      clearTimeout(timer);
 
-      if (response.ok) {
-        const data = await response.json();
-        const content = data?.choices?.[0]?.message?.content;
-        if (typeof content === "string" && content.trim()) {
-          return { answer: normalizeAnswer(content), model };
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        const error = new Error(`Groq ${response.status}: ${detail.slice(0, 200)}`);
+        error.status = response.status;
+        throw error;
+      }
+      if (!response.body) throw new Error("Groq returned no stream");
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        let newlineIndex = buffer.indexOf("\n");
+        while (newlineIndex !== -1) {
+          const line = buffer.slice(0, newlineIndex).trim();
+          buffer = buffer.slice(newlineIndex + 1);
+          newlineIndex = buffer.indexOf("\n");
+
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+
+          let event;
+          try {
+            event = JSON.parse(payload);
+          } catch {
+            continue;
+          }
+
+          if (event?.error) {
+            throw new Error(event.error.message || "Groq stream error");
+          }
+
+          const delta = event?.choices?.[0]?.delta?.content;
+          if (typeof delta === "string" && delta) {
+            full += delta;
+            started = true;
+            onDelta?.(delta);
+          }
         }
+      }
+
+      clearTimeout(timer);
+      if (!full.trim()) {
         lastError = new Error("Empty completion");
         continue;
       }
-
-      const detail = await response.text().catch(() => "");
-      lastError = new Error(`Groq ${response.status}: ${detail.slice(0, 200)}`);
-      // Retry with the backup model only when the primary model is unavailable.
-      if (response.status === 404 || /model|decommission|not found/i.test(detail)) {
-        continue;
-      }
-      break;
+      return { answer: normalizeAnswer(full), model };
     } catch (error) {
+      clearTimeout(timer);
       lastError = error;
-      break;
+
+      // If tokens already reached the visitor, keep the partial answer.
+      if (started) {
+        return {
+          answer: normalizeAnswer(full),
+          model,
+          interrupted: true,
+        };
+      }
+      if (error?.status === 401 || error?.status === 403 || error?.status === 400) {
+        break;
+      }
+      // Otherwise retry with the backup model.
+    } finally {
+      if (signal) signal.removeEventListener("abort", onClientAbort);
     }
   }
+
   throw lastError || new Error("Groq request failed");
 }
 
@@ -499,40 +790,81 @@ export default async function handler(req, res) {
       return;
     }
 
-    const { chunks, topScore } = retrieve(lastUser.content);
+    const { chunks, topScore, topSimilarity } = retrieve(lastUser.content);
     const sources = collectSources(chunks);
     const apiKey = process.env.GROQ_API_KEY;
 
+    // Start an NDJSON stream: meta → delta* → done.
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("X-Accel-Buffering", "no");
+    if (typeof res.flushHeaders === "function") res.flushHeaders();
+
+    const clientAbort = new AbortController();
+    const onClose = () => {
+      if (!res.writableEnded) clientAbort.abort();
+    };
+    res.on("close", onClose);
+
+    const send = (payload) => {
+      if (res.writableEnded || res.destroyed) return;
+      try {
+        res.write(`${JSON.stringify(payload)}\n`);
+      } catch {
+        // Client went away mid-stream.
+      }
+    };
+
+    send({
+      type: "meta",
+      sources,
+      retrieval: {
+        method: "embeddings+lexical",
+        similarity: Number(topSimilarity.toFixed(3)),
+      },
+    });
+
+    const sendFallback = () => {
+      send({
+        type: "delta",
+        text: fallbackAnswer(lastUser.content, chunks, topScore),
+      });
+      send({ type: "done", fallback: true });
+      if (!res.writableEnded) res.end();
+    };
+
     if (!apiKey) {
-      res.statusCode = 200;
-      res.end(
-        JSON.stringify({
-          answer: fallbackAnswer(lastUser.content, chunks, topScore),
-          sources,
-          fallback: true,
-        })
-      );
+      sendFallback();
       return;
     }
 
     try {
       const systemPrompt = buildSystemPrompt(chunks);
-      const { answer } = await callGroq(apiKey, [
-        { role: "system", content: systemPrompt },
-        ...messages,
-      ]);
-      res.statusCode = 200;
-      res.end(JSON.stringify({ answer, sources }));
-    } catch (error) {
-      console.error("Ask AI upstream error:", error?.message || error);
-      res.statusCode = 200;
-      res.end(
-        JSON.stringify({
-          answer: fallbackAnswer(lastUser.content, chunks, topScore),
-          sources,
-          fallback: true,
-        })
+      const { model, interrupted } = await streamGroq(
+        apiKey,
+        [{ role: "system", content: systemPrompt }, ...messages],
+        {
+          signal: clientAbort.signal,
+          onDelta: (text) => send({ type: "delta", text }),
+        }
       );
+      send({
+        type: "done",
+        fallback: false,
+        model,
+        interrupted: Boolean(interrupted),
+      });
+      if (!res.writableEnded) res.end();
+    } catch (error) {
+      if (clientAbort.signal.aborted) {
+        if (!res.writableEnded) res.end();
+        return;
+      }
+      console.error("Ask AI upstream error:", error?.message || error);
+      sendFallback();
+    } finally {
+      res.removeListener("close", onClose);
     }
   } catch (error) {
     console.error("Ask AI error:", error);

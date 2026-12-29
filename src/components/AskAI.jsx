@@ -49,12 +49,44 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     []
   );
 
+  const patchLastAssistant = (patch) => {
+    setMessages((prev) => {
+      const lastIndex = prev.length - 1;
+      if (lastIndex < 0 || prev[lastIndex].role !== "assistant") return prev;
+      const next = [...prev];
+      next[lastIndex] = { ...next[lastIndex], ...patch };
+      return next;
+    });
+  };
+
+  const appendToLastAssistant = (text) => {
+    setMessages((prev) => {
+      const lastIndex = prev.length - 1;
+      if (lastIndex < 0 || prev[lastIndex].role !== "assistant") return prev;
+      const next = [...prev];
+      next[lastIndex] = {
+        ...next[lastIndex],
+        content: next[lastIndex].content + text,
+      };
+      return next;
+    });
+  };
+
   const ask = async (rawQuestion) => {
     const question = String(rawQuestion ?? input).trim();
     if (!question || loading) return;
 
     const history = [...messages, { role: "user", content: question }];
-    setMessages(history);
+    setMessages([
+      ...history,
+      {
+        role: "assistant",
+        content: "",
+        sources: [],
+        streaming: true,
+        fallback: false,
+      },
+    ]);
     setInput("");
     setLoading(true);
 
@@ -71,35 +103,103 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
         signal: controller.signal,
       });
 
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok || !data?.answer) {
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
         throw new Error(data?.error || "Assistant unavailable");
       }
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
+      const contentType = response.headers.get("content-type") || "";
+
+      if (contentType.includes("ndjson") && response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let finished = false;
+
+        const handleEvent = (event) => {
+          if (!event || typeof event !== "object") return;
+          if (event.type === "meta") {
+            patchLastAssistant({
+              sources: Array.isArray(event.sources) ? event.sources : [],
+            });
+          } else if (event.type === "delta" && typeof event.text === "string") {
+            appendToLastAssistant(event.text);
+          } else if (event.type === "done") {
+            finished = true;
+            patchLastAssistant({
+              streaming: false,
+              fallback: Boolean(event.fallback),
+              interrupted: Boolean(event.interrupted),
+            });
+          } else if (event.type === "error") {
+            throw new Error(event.message || "Assistant unavailable");
+          }
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let newlineIndex = buffer.indexOf("\n");
+          while (newlineIndex !== -1) {
+            const line = buffer.slice(0, newlineIndex).trim();
+            buffer = buffer.slice(newlineIndex + 1);
+            newlineIndex = buffer.indexOf("\n");
+            if (!line) continue;
+            let event;
+            try {
+              event = JSON.parse(line);
+            } catch {
+              continue;
+            }
+            handleEvent(event);
+          }
+        }
+
+        const tail = `${buffer}${decoder.decode()}`.trim();
+        if (tail) {
+          try {
+            handleEvent(JSON.parse(tail));
+          } catch {
+            // Ignore a truncated trailing frame.
+          }
+        }
+        if (!finished) {
+          patchLastAssistant({ streaming: false, interrupted: true });
+        }
+      } else {
+        const data = await response.json().catch(() => null);
+        if (!data?.answer) {
+          throw new Error(data?.error || "Assistant unavailable");
+        }
+        patchLastAssistant({
           content: data.answer,
           sources: Array.isArray(data.sources) ? data.sources : [],
           fallback: Boolean(data.fallback),
-        },
-      ]);
+          streaming: false,
+        });
+      }
     } catch (error) {
       if (error?.name === "AbortError") return;
-      setMessages((prev) => [
-        ...prev,
-        {
+      const message =
+        error?.message && error.message !== "Failed to fetch"
+          ? `${error.message} You can also email Manmoy at ${EMAIL}.`
+          : `The assistant is unavailable right now. Email Manmoy at ${EMAIL}.`;
+      setMessages((prev) => {
+        const last = prev[prev.length - 1];
+        const errorMessage = {
           role: "assistant",
-          content:
-            error?.message && error.message !== "Failed to fetch"
-              ? `${error.message} You can also email Manmoy at ${EMAIL}.`
-              : `The assistant is unavailable right now. Email Manmoy at ${EMAIL}.`,
+          content: message,
           sources: [{ label: "Email Manmoy", href: `mailto:${EMAIL}` }],
           error: true,
-        },
-      ]);
+          streaming: false,
+          fallback: false,
+        };
+        if (last?.role === "assistant") {
+          return [...prev.slice(0, -1), errorMessage];
+        }
+        return [...prev, errorMessage];
+      });
     } finally {
       abortRef.current = null;
       setLoading(false);
@@ -110,6 +210,13 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     e.preventDefault();
     ask();
   };
+
+  const lastMessage = messages[messages.length - 1];
+  const hasStreamingText = Boolean(
+    lastMessage?.role === "assistant" &&
+      lastMessage.streaming &&
+      lastMessage.content
+  );
 
   return (
     <>
@@ -180,13 +287,26 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
                         message.error ? " is-error" : ""
                       }`}
                     >
-                      <p className="ask-msg-text">{message.content}</p>
-                      {message.fallback && (
+                      {(message.content || !message.streaming) && (
+                        <p className="ask-msg-text">
+                          {message.content}
+                          {message.streaming && (
+                            <span className="ask-cursor" aria-hidden="true" />
+                          )}
+                        </p>
+                      )}
+                      {message.fallback && !message.streaming && (
                         <span className="ask-msg-note">
                           Instant answer — live AI is temporarily unavailable.
                         </span>
                       )}
-                      {message.sources?.length > 0 && (
+                      {message.interrupted && !message.streaming && (
+                        <span className="ask-msg-note">
+                          Connection interrupted — ask again for a complete
+                          answer.
+                        </span>
+                      )}
+                      {!message.streaming && message.sources?.length > 0 && (
                         <div className="ask-msg-sources">
                           <span className="ask-sources-label">Sources</span>
                           {message.sources.map((source) => (
@@ -213,7 +333,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
                       )}
                     </div>
                   ))}
-                  {loading && (
+                  {loading && !hasStreamingText && (
                     <div className="ask-msg is-assistant is-typing">
                       <span className="ask-typing">
                         <span />
