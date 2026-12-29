@@ -14,6 +14,7 @@ export default function Topbar({ onPaletteToggle }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [time, setTime] = useState(() => formatClock(new Date()));
   const active = useActiveSection();
+  const activeSection = sections.find((section) => section.id === active) ?? sections[0];
 
   // Live local clock
   useEffect(() => {
@@ -34,6 +35,11 @@ export default function Topbar({ onPaletteToggle }) {
   return (
     <>
       <header className="topbar">
+        <div className="topbar-section" aria-label={`Current section: ${activeSection.label}`}>
+          <span className="topbar-section-no">{activeSection.num}</span>
+          <span className="topbar-section-line" aria-hidden="true" />
+          <span className="topbar-section-label">{activeSection.label}</span>
+        </div>
         <Dock />
         <div className="topbar-right">
           <div className="status-time" aria-label="Local time">
