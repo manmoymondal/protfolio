@@ -175,6 +175,63 @@ export default function Projects() {
           </div>
         </aside>
       </div>
+
+      <article className="case-study" id="case-study" aria-labelledby="case-study-title">
+        <div className="case-study-head">
+          <span className="label">Case study — {projects[0].title}</span>
+        </div>
+
+        <div className="case-study-body">
+          <div className="case-study-lead">
+            <h3 className="case-study-title" id="case-study-title">
+              Identity, sessions, and authorization in one auditable service.
+            </h3>
+            <p>
+              Sentinel-IAM is a self-hosted, multi-tenant identity service. It keeps
+              access tokens, rotating sessions, role-based access, passkeys, step-up
+              verification, API keys, and audit evidence in one backend — instead
+              of stitching separate auth pieces across products.
+            </p>
+            <div className="case-study-actions">
+              <a
+                className="case-study-link"
+                href={projects[0].url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open repository <span aria-hidden="true">↗</span>
+              </a>
+              <a className="case-study-link case-study-link-muted" href="#project-1">
+                Project row <span aria-hidden="true">↑</span>
+              </a>
+            </div>
+          </div>
+
+          <ol className="case-study-points">
+            <li className="case-study-point">
+              <span className="label">01 — Access &amp; sessions</span>
+              <p>ES256/JWKS access tokens with rotating refresh sessions.</p>
+            </li>
+            <li className="case-study-point">
+              <span className="label">02 — Authorization</span>
+              <p>An RBAC resource tree with scoped API keys.</p>
+            </li>
+            <li className="case-study-point">
+              <span className="label">03 — Credentials</span>
+              <p>Passkeys/WebAuthn sign-in and TOTP step-up.</p>
+            </li>
+            <li className="case-study-point">
+              <span className="label">04 — Audit trail</span>
+              <p>A tamper-evident audit hash chain.</p>
+            </li>
+          </ol>
+        </div>
+
+        <div className="case-study-foot">
+          <span className="plate-stack">{projects[0].tech.join(" · ")}</span>
+          <span className="label">Self-hosted · Multi-tenant</span>
+        </div>
+      </article>
     </section>
   );
 }
