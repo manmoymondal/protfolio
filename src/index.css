@@ -3101,10 +3101,11 @@ html.theme-light .command-palette {
   bottom: 18px;
   z-index: 221;
   width: min(400px, calc(100vw - 36px));
-  height: auto;
-  max-height: min(640px, calc(100dvh - 36px));
+  height: var(--ask-panel-height, min(520px, calc(100dvh - 36px)));
+  max-height: min(760px, calc(100dvh - 36px));
   display: flex;
   flex-direction: column;
+  transition: height 0.28s cubic-bezier(0.22, 0.9, 0.3, 1);
   border: 1px solid var(--glass-border);
   border-radius: 14px;
   background:
@@ -3134,10 +3135,6 @@ html.theme-light .ask-panel {
     0 36px 90px -38px rgba(60, 45, 30, 0.45),
     0 0 0 1px rgba(60, 45, 30, 0.08),
     inset 0 1px 0 var(--glass-highlight);
-}
-
-.ask-panel.has-chat {
-  height: min(640px, calc(100dvh - 36px));
 }
 
 @keyframes askFloatIn {
@@ -3216,7 +3213,7 @@ html.theme-light .ask-panel {
 }
 
 .ask-empty {
-  flex: 0 0 auto;
+  flex: 1 0 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -3283,12 +3280,18 @@ html.theme-light .ask-panel {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
   padding: 18px 20px 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--rule-strong) transparent;
+}
+
+.ask-messages-inner {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .ask-messages::-webkit-scrollbar {
@@ -3631,6 +3634,9 @@ html.theme-light .ask-panel {
 
   .ask-messages {
     padding: 16px 16px 6px;
+  }
+
+  .ask-messages-inner {
     gap: 14px;
   }
 
@@ -3711,7 +3717,11 @@ html.theme-light .ask-panel {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-panel,
+  .ask-panel {
+    animation: none;
+    transition: none;
+  }
+
   .ask-typing span,
   .ask-cursor {
     animation: none;

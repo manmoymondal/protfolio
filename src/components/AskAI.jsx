@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { EMAIL } from "../data/projects";
 
@@ -9,6 +9,10 @@ const SUGGESTIONS = [
 ];
 
 const MOBILE_QUERY = "(max-width: 640px)";
+const FLOATING_QUERY = "(min-width: 641px) and (max-width: 1439px)";
+const FLOATING_MIN_HEIGHT = 520;
+const FLOATING_MAX_HEIGHT = 760;
+const FLOATING_MARGIN = 36;
 const EMAIL_SPLIT = /([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi;
 const EMAIL_EXACT = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 const EXTERNAL_HREF = /^https?:\/\//i;
@@ -35,35 +39,98 @@ function renderLinkedText(text) {
     );
 }
 
-function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(() => {
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => {
     if (typeof window === "undefined") return false;
-    return window.matchMedia(MOBILE_QUERY).matches;
+    return window.matchMedia(query).matches;
   });
 
   useEffect(() => {
-    const media = window.matchMedia(MOBILE_QUERY);
-    const onChange = () => setIsMobile(media.matches);
+    const media = window.matchMedia(query);
+    const onChange = () => setMatches(media.matches);
     onChange();
     media.addEventListener?.("change", onChange);
     return () => media.removeEventListener?.("change", onChange);
-  }, []);
+  }, [query]);
 
-  return isMobile;
+  return matches;
+}
+
+function useIsMobile() {
+  return useMediaQuery(MOBILE_QUERY);
 }
 
 export default function AskAI({ isOpen, onOpen, onClose }) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [floatingHeight, setFloatingHeight] = useState(null);
   const isMobile = useIsMobile();
+  const isFloating = useMediaQuery(FLOATING_QUERY);
 
   const inputRef = useRef(null);
   const listRef = useRef(null);
+  const panelRef = useRef(null);
+  const headRef = useRef(null);
+  const formRef = useRef(null);
+  const emptyRef = useRef(null);
+  const messagesInnerRef = useRef(null);
   const abortRef = useRef(null);
   const pendingRef = useRef("");
   const doneInfoRef = useRef(null);
   const pumpRef = useRef(null);
+
+  // Floating window (tablet / small laptop): start at a comfortable medium
+  // height and grow with the conversation, capping at the viewport or 760px.
+  const measureFloatingHeight = useCallback(() => {
+    if (!isOpen || !isFloating) return;
+    const head = headRef.current;
+    const form = formRef.current;
+    if (!head || !form) return;
+
+    const formStyles = window.getComputedStyle(form);
+    const formHeight =
+      form.offsetHeight +
+      (parseFloat(formStyles.marginTop) || 0) +
+      (parseFloat(formStyles.marginBottom) || 0);
+
+    let contentHeight = 0;
+    if (messagesInnerRef.current) {
+      contentHeight = messagesInnerRef.current.offsetHeight;
+      if (listRef.current) {
+        const listStyles = window.getComputedStyle(listRef.current);
+        contentHeight +=
+          (parseFloat(listStyles.paddingTop) || 0) +
+          (parseFloat(listStyles.paddingBottom) || 0);
+      }
+    }
+
+    const maxHeight = Math.min(
+      FLOATING_MAX_HEIGHT,
+      window.innerHeight - FLOATING_MARGIN
+    );
+    const minHeight = Math.min(FLOATING_MIN_HEIGHT, maxHeight);
+    const naturalHeight = Math.ceil(head.offsetHeight + contentHeight + formHeight + 2);
+    const next = Math.max(minHeight, Math.min(maxHeight, naturalHeight));
+    setFloatingHeight((previous) => (previous === next ? previous : next));
+  }, [isOpen, isFloating]);
+
+  useEffect(() => {
+    if (!isOpen || !isFloating) return undefined;
+    const update = () => measureFloatingHeight();
+    const frame = requestAnimationFrame(update);
+    const observer =
+      typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
+    [headRef.current, formRef.current, messagesInnerRef.current].forEach((el) => {
+      if (el) observer?.observe(el);
+    });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [isOpen, isFloating, measureFloatingHeight, messages.length]);
 
   // Focus the input while open, close on Escape, and lock page scroll only on
   // mobile (where the assistant is full screen). Desktop and floating modes
@@ -388,12 +455,18 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
         createPortal(
           <aside
             id="ask-panel"
+            ref={panelRef}
             className={`ask-panel${messages.length > 0 ? " has-chat" : ""}`}
+            style={
+              floatingHeight
+                ? { "--ask-panel-height": `${floatingHeight}px` }
+                : undefined
+            }
             role="dialog"
             aria-modal={isMobile ? "true" : undefined}
             aria-label="Ask AI about Manmoy"
           >
-            <div className="ask-head">
+            <div className="ask-head" ref={headRef}>
               <span className="label">Ask about Manmoy</span>
               <button
                 type="button"
@@ -416,6 +489,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
 
             {messages.length > 0 ? (
               <div className="ask-messages" ref={listRef} aria-live="polite">
+                <div className="ask-messages-inner" ref={messagesInnerRef}>
                 {messages.map((message, index) => {
                   const isLatestAssistant =
                     message.role === "assistant" && index === lastIndex;
@@ -535,9 +609,10 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
                     <span>Thinking</span>
                   </div>
                 )}
+                </div>
               </div>
             ) : (
-              <div className="ask-empty">
+              <div className="ask-empty" ref={emptyRef}>
                 <p className="ask-greeting">
                   Hi! I can answer questions about Manmoy&apos;s projects, skills
                   and availability.
@@ -559,7 +634,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
               </div>
             )}
 
-            <form className="ask-form" onSubmit={handleSubmit}>
+            <form className="ask-form" ref={formRef} onSubmit={handleSubmit}>
               <input
                 ref={inputRef}
                 type="text"

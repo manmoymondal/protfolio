@@ -155,8 +155,9 @@ desktop side panel to a full-screen mobile chat.
     overlay, blur, or dimming — the page scrolls normally, and the chat stays open
     while you browse projects and sections.
   - **Tablet / small laptop (641–1439px)**: floating bottom-right window (max 400px
-    wide). It sizes to content before the first message and expands to up to 640px
-    tall once chat starts. No page overlay; page stays scrollable.
+    wide). It opens at a comfortable medium height (~520px) and grows smoothly with
+    the conversation up to 760px or the viewport height, then scrolls internally.
+    No page overlay; page stays scrollable.
   - **Mobile (≤640px)**: full-screen chat. Body scroll locks while open.
 - **Glossy panel styling**: theme-aware surface, soft top sheen, subtle border,
   layered shadow; readable in both obsidian and parchment themes.
