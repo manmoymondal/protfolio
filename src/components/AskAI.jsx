@@ -16,6 +16,9 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
   const inputRef = useRef(null);
   const listRef = useRef(null);
   const abortRef = useRef(null);
+  const pendingRef = useRef("");
+  const doneInfoRef = useRef(null);
+  const pumpRef = useRef(null);
 
   // Focus the input, lock page scroll, and close on Escape while open.
   useEffect(() => {
@@ -41,13 +44,21 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, loading, isOpen]);
 
-  // Abort any in-flight request on unmount.
+  // Abort any in-flight request and clear the reveal timer on unmount.
   useEffect(
     () => () => {
       if (abortRef.current) abortRef.current.abort();
+      if (pumpRef.current) clearInterval(pumpRef.current);
     },
     []
   );
+
+  const stopPump = () => {
+    if (pumpRef.current) {
+      clearInterval(pumpRef.current);
+      pumpRef.current = null;
+    }
+  };
 
   const patchLastAssistant = (patch) => {
     setMessages((prev) => {
@@ -72,9 +83,51 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     });
   };
 
+  const applyDone = (info) => {
+    patchLastAssistant({
+      streaming: false,
+      fallback: Boolean(info.fallback),
+      interrupted: Boolean(info.interrupted),
+    });
+  };
+
+  // Reveal streamed text smoothly even when network chunks arrive in bursts.
+  const startPump = () => {
+    if (pumpRef.current) return;
+    pumpRef.current = setInterval(() => {
+      const pending = pendingRef.current;
+      if (pending) {
+        // Larger backlog reveals a bit faster so latency stays low.
+        const step = Math.max(2, Math.ceil(pending.length / 24));
+        pendingRef.current = pending.slice(step);
+        appendToLastAssistant(pending.slice(0, step));
+        return;
+      }
+      if (doneInfoRef.current) {
+        const info = doneInfoRef.current;
+        doneInfoRef.current = null;
+        stopPump();
+        applyDone(info);
+      }
+    }, 18);
+  };
+
+  const finishIfIdle = () => {
+    if (pendingRef.current || !doneInfoRef.current) return;
+    const info = doneInfoRef.current;
+    doneInfoRef.current = null;
+    stopPump();
+    applyDone(info);
+  };
+
   const ask = async (rawQuestion) => {
     const question = String(rawQuestion ?? input).trim();
-    if (!question || loading) return;
+    const stillStreaming = messages.some((message) => message.streaming);
+    if (!question || loading || stillStreaming) return;
+
+    stopPump();
+    pendingRef.current = "";
+    doneInfoRef.current = null;
 
     const history = [...messages, { role: "user", content: question }];
     setMessages([
@@ -123,14 +176,15 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
               sources: Array.isArray(event.sources) ? event.sources : [],
             });
           } else if (event.type === "delta" && typeof event.text === "string") {
-            appendToLastAssistant(event.text);
+            pendingRef.current += event.text;
+            startPump();
           } else if (event.type === "done") {
             finished = true;
-            patchLastAssistant({
-              streaming: false,
+            doneInfoRef.current = {
               fallback: Boolean(event.fallback),
               interrupted: Boolean(event.interrupted),
-            });
+            };
+            finishIfIdle();
           } else if (event.type === "error") {
             throw new Error(event.message || "Assistant unavailable");
           }
@@ -165,7 +219,9 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
           }
         }
         if (!finished) {
-          patchLastAssistant({ streaming: false, interrupted: true });
+          doneInfoRef.current = { interrupted: true };
+          if (pendingRef.current) startPump();
+          else finishIfIdle();
         }
       } else {
         const data = await response.json().catch(() => null);
@@ -180,6 +236,9 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
         });
       }
     } catch (error) {
+      stopPump();
+      pendingRef.current = "";
+      doneInfoRef.current = null;
       if (error?.name === "AbortError") return;
       const message =
         error?.message && error.message !== "Failed to fetch"
@@ -217,6 +276,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
       lastMessage.streaming &&
       lastMessage.content
   );
+  const busy = loading || messages.some((message) => message.streaming);
 
   return (
     <>
@@ -378,7 +438,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
                 <button
                   type="submit"
                   className="ask-send"
-                  disabled={!input.trim() || loading}
+                  disabled={!input.trim() || busy}
                   aria-label="Send question"
                 >
                   <svg
