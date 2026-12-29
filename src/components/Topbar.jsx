@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import HangingWireToggle from "./HangingWireToggle";
+import Dock from "./Dock";
 import { sections } from "../data/sections";
 import useActiveSection from "../hooks/useActiveSection";
 
@@ -33,6 +34,7 @@ export default function Topbar({ onPaletteToggle }) {
   return (
     <>
       <header className="topbar">
+        <Dock />
         <div className="topbar-right">
           <div className="status-time" aria-label="Local time">
             <span className="status-dot" aria-hidden="true" />

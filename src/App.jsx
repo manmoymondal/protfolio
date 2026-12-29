@@ -11,7 +11,6 @@ import Activity from "./components/Activity";
 import Contact from "./components/Contact";
 import Toast from "./components/Toast";
 import CommandPalette from "./components/CommandPalette";
-import Dock from "./components/Dock";
 import MusicPlayer from "./components/MusicPlayer";
 import AskAI from "./components/AskAI";
 import { EMAIL } from "./data/projects";
@@ -197,8 +196,6 @@ function Portfolio() {
       <div className="hud">
         <AskAI isOpen={askOpen} onOpen={openAsk} onClose={closeAsk} />
       </div>
-
-      <Dock />
 
       <MusicPlayer />
 
