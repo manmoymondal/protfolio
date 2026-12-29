@@ -52,7 +52,7 @@ export default function Projects() {
 
   return (
     <section id="projects" className="section" data-section="projects">
-      <div className="editorial-section-head">
+      <div className="editorial-section-head" data-reveal>
         <h2 className="editorial-section-title">Projects</h2>
       </div>
 
@@ -72,6 +72,8 @@ export default function Projects() {
                 key={proj.id}
                 id={`project-${proj.id}`}
                 className={`pt-row${isActive ? " is-active" : ""}`}
+                data-reveal
+                style={{ "--reveal-delay": `${i * 45}ms` }}
                 onMouseEnter={() => setActiveIndex(i)}
                 onFocusCapture={() => setActiveIndex(i)}
               >
@@ -176,7 +178,12 @@ export default function Projects() {
         </aside>
       </div>
 
-      <article className="case-study" id="case-study" aria-labelledby="case-study-title">
+      <article
+        className="case-study"
+        id="case-study"
+        aria-labelledby="case-study-title"
+        data-reveal
+      >
         <div className="case-study-head">
           <span className="label">Case study — {projects[0].title}</span>
         </div>

@@ -7,11 +7,15 @@ export default function Contact() {
   return (
     <footer id="contact" className="contact" data-section="contact">
       <div className="contact-top">
-        <h2 className="contact-heading">
+        <h2 className="contact-heading" data-reveal>
           Let&apos;s collaborate.
         </h2>
 
-        <p className="contact-lead">
+        <p
+          className="contact-lead"
+          data-reveal
+          style={{ "--reveal-delay": "70ms" }}
+        >
           Want to connect or build something together? Send me an email — open
           to internships, freelance work, and good projects.
         </p>
@@ -20,6 +24,8 @@ export default function Contact() {
           className="email-trigger"
           href={`mailto:${EMAIL}`}
           aria-label={`Email Manmoy at ${EMAIL}`}
+          data-reveal
+          style={{ "--reveal-delay": "130ms" }}
         >
           <MailIcon />
           <span>{EMAIL}</span>

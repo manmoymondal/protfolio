@@ -196,13 +196,18 @@ function SkillIcon({ skill }) {
 export default function Stack() {
   return (
     <section id="stack" className="section" data-section="stack">
-      <div className="editorial-section-head">
+      <div className="editorial-section-head" data-reveal>
         <h2 className="editorial-section-title">Tech Stack</h2>
       </div>
 
       <div className="stack-grid">
-        {columns.map((col) => (
-          <article key={col.title} className="stack-col">
+        {columns.map((col, i) => (
+          <article
+            key={col.title}
+            className="stack-col"
+            data-reveal
+            style={{ "--reveal-delay": `${i * 55}ms` }}
+          >
             <div className="stack-col-head">
               <h3 className="stack-col-title">{col.title}</h3>
               <span className="stack-col-rule" aria-hidden="true" />

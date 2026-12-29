@@ -555,6 +555,21 @@ html.is-preloading body {
   transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease);
 }
 
+html.is-ready .topbar {
+  animation: topbarSettle 0.72s var(--ease) both;
+}
+
+@keyframes topbarSettle {
+  from {
+    opacity: 0.55;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .topbar-section {
   position: absolute;
   left: var(--pad-x);
@@ -1101,13 +1116,47 @@ html.is-ready .intro-details {
   animation-delay: 0.18s;
 }
 
+/* Scroll-triggered editorial reveals */
+html.has-reveal [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+html.has-reveal [data-reveal].is-visible {
+  animation: revealUp 0.74s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .hero-art {
+  position: relative;
   width: clamp(124px, 11vw, 150px);
   min-width: 0;
   margin: 0 0 20px;
+  overflow: visible;
+}
+
+.hero-art-frame {
+  display: block;
   overflow: hidden;
   border: 1px solid #262624;
   background: #111110;
+  transition: border-color 0.4s var(--ease), box-shadow 0.45s var(--ease);
+}
+
+.hero-art:hover .hero-art-frame {
+  border-color: var(--rule-strong);
+  box-shadow: 0 0 28px -14px var(--accent-ring);
 }
 
 .hero-art img {
@@ -1119,9 +1168,15 @@ html.is-ready .intro-details {
   filter: grayscale(100%) contrast(1.08);
   mix-blend-mode: lighten;
   background: #111110;
+  transition: transform 0.8s var(--ease), filter 0.5s var(--ease);
 }
 
-html.theme-light .hero-art {
+.hero-art:hover img {
+  transform: scale(1.025);
+  filter: grayscale(100%) contrast(1.14);
+}
+
+html.theme-light .hero-art-frame {
   border-color: var(--rule);
   background: var(--bg);
 }
@@ -1490,7 +1545,8 @@ html.theme-light .hero-art img {
   flex: none;
   color: var(--text);
   opacity: 0.78;
-  transition: opacity 0.18s var(--ease);
+  transition: opacity 0.18s var(--ease), color 0.22s var(--ease),
+    transform 0.22s var(--ease);
 }
 
 .stack-skill-mark.is-wordmark {
@@ -1545,10 +1601,18 @@ html.theme-light .stack-groq-icon {
   transform: translateY(-50%);
   border-radius: 999px;
   background: var(--rule-strong);
+  transition: background-color 0.22s var(--ease), width 0.22s var(--ease);
+}
+
+.stack-tree li:hover::before {
+  width: 12px;
+  background: var(--accent);
 }
 
 .stack-tree li:hover .stack-skill-mark {
   opacity: 1;
+  color: var(--accent);
+  transform: scale(1.08);
 }
 
 /* --------------------------------------------------------------------------
@@ -1735,11 +1799,34 @@ html.theme-light .stack-groq-icon {
   aspect-ratio: 16 / 9.4;
   overflow: hidden;
   border-bottom: 1px solid var(--rule);
+  isolation: isolate;
+}
+
+.plate-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.055) 43%,
+    rgba(255, 255, 255, 0.11) 50%,
+    transparent 68%
+  );
+  transform: translateX(-125%);
+  transition: transform 0.95s var(--ease);
+  pointer-events: none;
+}
+
+.plate-frame:hover::after {
+  transform: translateX(125%);
 }
 
 .plate-frame-inner {
   position: absolute;
   inset: 0;
+  z-index: 2;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -1752,19 +1839,21 @@ html.theme-light .stack-groq-icon {
   line-height: 0.8;
   letter-spacing: -0.02em;
   color: var(--surface-2);
-  transition: color 0.3s var(--ease);
+  transition: color 0.3s var(--ease), transform 0.4s var(--ease);
 }
 
 @supports (-webkit-text-stroke: 1px red) {
   .plate-index {
     color: transparent;
     -webkit-text-stroke: 1px var(--rule-strong);
-    transition: -webkit-text-stroke-color 0.3s var(--ease);
+    transition: -webkit-text-stroke-color 0.3s var(--ease),
+      transform 0.4s var(--ease);
   }
 }
 
 .plate-frame:hover .plate-index {
   -webkit-text-stroke-color: var(--accent);
+  transform: translate(5px, -3px);
 }
 
 .plate-frame-foot {
@@ -1793,6 +1882,12 @@ html.theme-light .stack-groq-icon {
   text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
+  transition: color 0.22s var(--ease), transform 0.25s var(--ease);
+}
+
+.plate-frame:hover .plate-open {
+  color: var(--accent);
+  transform: translateX(2px);
 }
 
 .plate-body {
@@ -2118,17 +2213,20 @@ html.theme-light .stack-groq-icon {
   display: block;
   width: var(--hm-size);
   height: var(--hm-size);
-  transition: outline-color 0.15s var(--ease);
+  transition: outline-color 0.15s var(--ease), transform 0.16s var(--ease);
   outline: 1px solid transparent;
   outline-offset: 1px;
 }
 
 .hm-cell:hover {
+  position: relative;
+  z-index: 1;
   outline-color: var(--text);
+  transform: scale(1.22);
 }
 
 .hm-cell.is-today {
-  box-shadow: inset 0 0 0 1px var(--text);
+  box-shadow: inset 0 0 0 1px var(--text), 0 0 10px -2px var(--accent-ring);
 }
 
 .heatmap-foot {

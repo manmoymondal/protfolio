@@ -93,12 +93,12 @@ export default function Activity() {
 
   return (
     <section id="activity" className="section" data-section="activity">
-      <div className="editorial-section-head">
+      <div className="editorial-section-head" data-reveal>
         <h2 className="editorial-section-title">GitHub Activity</h2>
       </div>
 
       <div className="activity-wrap">
-        <div className="activity-intro">
+        <div className="activity-intro" data-reveal>
           <h3 className="activity-heading">Proof of progress</h3>
           <p className="activity-lead">
             Consistency over bursts — a year of commits, pushes, and pull
@@ -133,7 +133,11 @@ export default function Activity() {
           </dl>
         </div>
 
-        <div className="heatmap-panel">
+        <div
+          className="heatmap-panel"
+          data-reveal
+          style={{ "--reveal-delay": "80ms" }}
+        >
           <div className="heatmap-head">
             <span className="heatmap-readout" aria-live="polite">
               {readout}

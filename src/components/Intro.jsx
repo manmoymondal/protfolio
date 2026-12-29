@@ -33,14 +33,16 @@ export default function Intro({ onCopyEmail }) {
 
         <aside className="intro-details" aria-label="Contact and availability">
           <figure className="hero-art">
-            <img
-              src="/images/manmoy-portrait-clean.png"
-              alt="Monochrome stipple portrait illustration"
-              width="864"
-              height="970"
-              fetchPriority="high"
-              decoding="sync"
-            />
+            <span className="hero-art-frame">
+              <img
+                src="/images/manmoy-portrait-clean.png"
+                alt="Monochrome stipple portrait illustration"
+                width="864"
+                height="970"
+                fetchPriority="high"
+                decoding="sync"
+              />
+            </span>
           </figure>
           <div className="hero-detail hero-socials">
             <span className="label">Social</span>

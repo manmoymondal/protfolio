@@ -47,6 +47,48 @@ function Portfolio() {
     []
   );
 
+  // Quiet reveal-on-scroll for editorial blocks below the hero
+  useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll("[data-reveal]"));
+    if (!nodes.length) return undefined;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      nodes.forEach((node) => node.classList.add("is-visible"));
+      return undefined;
+    }
+
+    const root = document.documentElement;
+    root.classList.add("has-reveal");
+
+    let pending = [...nodes];
+
+    const reveal = () => {
+      if (!pending.length) return;
+      const limit = window.innerHeight * 0.92;
+      pending = pending.filter((node) => {
+        const rect = node.getBoundingClientRect();
+        if (rect.top <= limit && rect.bottom >= 0) {
+          node.classList.add("is-visible");
+          return false;
+        }
+        return true;
+      });
+    };
+
+    reveal();
+    window.addEventListener("scroll", reveal, { passive: true });
+    window.addEventListener("resize", reveal);
+    window.addEventListener("portfolio:ready", reveal);
+
+    return () => {
+      window.removeEventListener("scroll", reveal);
+      window.removeEventListener("resize", reveal);
+      window.removeEventListener("portfolio:ready", reveal);
+      root.classList.remove("has-reveal");
+    };
+  }, []);
+
   const showToast = useCallback((message) => {
     setToast({ visible: true, message });
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -183,7 +225,7 @@ function Portfolio() {
       <Topbar onPaletteToggle={() => setPaletteOpen((prev) => !prev)} />
 
       <main>
-        <Intro />
+        <Intro onCopyEmail={copyEmail} />
         <Stack />
         <Projects />
         <Activity />
