@@ -37,7 +37,6 @@ html.theme-dark {
   --accent-soft: rgba(224, 79, 51, 0.16);
   --accent-ring: rgba(224, 79, 51, 0.42);
 
-  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -382,7 +381,7 @@ html.is-preloading body {
 
 .preloader-name {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 400;
   font-size: clamp(3.4rem, 8.4vw, 7.6rem);
   line-height: 0.84;
@@ -408,7 +407,7 @@ html.is-preloading body {
 
 .preloader-role {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-style: italic;
   font-size: clamp(1.2rem, 2.5vw, 2rem);
   line-height: 1.1;
@@ -775,7 +774,7 @@ html.is-preloading body {
 }
 
 .hero-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 400;
   font-size: clamp(4.5rem, 10vw, 10rem);
   line-height: 0.8;
@@ -799,7 +798,7 @@ html.is-preloading body {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-style: italic;
   font-weight: 400;
   font-size: clamp(1.55rem, 3.3vw, 2.7rem);
@@ -1054,7 +1053,7 @@ html.theme-light .hero-art img {
 
 .editorial-section-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: clamp(3rem, 5vw, 4.8rem);
   font-style: italic;
   font-weight: 400;
@@ -1241,6 +1240,7 @@ html.theme-light .stack-groq-icon {
 .pt-row {
   position: relative;
   width: 100%;
+  scroll-margin-top: calc(var(--nav-h) + 18px);
   display: grid;
   grid-template-columns: 34px minmax(120px, 1.3fr) minmax(120px, 1fr) minmax(100px, 0.9fr);
   gap: 12px;
@@ -1286,7 +1286,7 @@ html.theme-light .stack-groq-icon {
 .pt-title {
   display: block;
   min-width: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: clamp(1.35rem, 2.1vw, 1.9rem);
   line-height: 1.1;
   text-align: left;
@@ -1405,7 +1405,7 @@ html.theme-light .stack-groq-icon {
 }
 
 .plate-index {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: clamp(4.6rem, 7.6vw, 7.2rem);
   line-height: 0.8;
   letter-spacing: -0.02em;
@@ -1433,7 +1433,7 @@ html.theme-light .stack-groq-icon {
 }
 
 .plate-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: clamp(1.3rem, 2vw, 1.65rem);
   line-height: 1.05;
   color: var(--text);
@@ -1548,7 +1548,7 @@ html.theme-light .stack-groq-icon {
 }
 
 .activity-heading {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 400;
   font-size: clamp(2rem, 3.5vw, 3.1rem);
   line-height: 1;
@@ -1591,7 +1591,7 @@ html.theme-light .stack-groq-icon {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: clamp(2rem, 3vw, 2.7rem);
   line-height: 1;
   letter-spacing: -0.02em;
@@ -1886,7 +1886,7 @@ html.theme-light .stack-groq-icon {
 }
 
 .contact-heading {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 400;
   font-style: italic;
   font-size: clamp(2.9rem, 7vw, 6.4rem);
@@ -1911,7 +1911,7 @@ html.theme-light .stack-groq-icon {
   gap: 14px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--rule-strong);
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-style: italic;
   font-size: clamp(1.35rem, 3.6vw, 3rem);
   line-height: 1.1;
@@ -1936,6 +1936,46 @@ html.theme-light .stack-groq-icon {
 .email-trigger:hover .email-action-arrow {
   color: var(--accent);
   transform: translate(2px, -2px);
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.contact-cv {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.contact-cv span {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  transition: transform 0.2s var(--ease);
+}
+
+.contact-cv:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--glass-hover);
+  transform: translateY(-1px);
+}
+
+.contact-cv:hover span {
+  transform: translateY(2px);
 }
 
 .colophon {
@@ -2183,7 +2223,7 @@ html.theme-light .stack-groq-icon {
 .sound-prompt-title {
   max-width: 20ch;
   margin-bottom: 6px;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 400;
   font-size: 1.42rem;
   line-height: 1.12;
@@ -2390,7 +2430,7 @@ html.theme-light .stack-groq-icon {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 0.92rem;
   color: var(--text);
 }
@@ -2501,7 +2541,7 @@ html.theme-light .stack-groq-icon {
 }
 
 .player-list-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.2;
 }
@@ -3133,12 +3173,13 @@ html.theme-light .ask-toggle {
 /* Floating window — tablet and small laptop (default, overridden below). */
 .ask-panel {
   position: fixed;
+  top: calc(var(--nav-h) + 12px);
   right: 18px;
-  bottom: 18px;
+  bottom: auto;
   z-index: 221;
   width: min(400px, calc(100vw - 36px));
-  height: var(--ask-panel-height, min(520px, calc(100dvh - 36px)));
-  max-height: min(760px, calc(100dvh - 36px));
+  height: var(--ask-panel-height, min(1120px, calc(100dvh - var(--nav-h) - 30px), max(620px, 72dvh)));
+  max-height: min(1120px, calc(100dvh - var(--nav-h) - 30px));
   display: flex;
   flex-direction: column;
   transition: height 0.28s cubic-bezier(0.22, 0.9, 0.3, 1);
@@ -3250,7 +3291,7 @@ html.theme-light .ask-panel {
 
 .ask-greeting {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1.35rem;
   font-weight: 400;
   line-height: 1.28;
@@ -3564,7 +3605,7 @@ html.theme-light .ask-panel {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 14px 20px 16px;
+  margin: 12px 20px 6px;
   padding: 6px 6px 6px 16px;
   border: 1px solid var(--rule);
   border-radius: 10px;
@@ -3621,13 +3662,25 @@ html.theme-light .ask-panel {
   cursor: default;
 }
 
+.ask-foot {
+  margin: 0;
+  padding: 0 20px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  letter-spacing: 0.005em;
+  color: var(--muted);
+  flex: none;
+}
+
 /* Small screens — same growable floating window, slightly tighter spacing. */
 @media (max-width: 640px) {
   .ask-panel {
+    top: calc(var(--nav-h) + 8px);
     right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    bottom: auto;
     width: min(400px, calc(100vw - 24px));
-    max-height: min(760px, calc(100dvh - 24px));
+    max-height: min(1120px, calc(100dvh - var(--nav-h) - 20px));
   }
 
   .ask-head {
@@ -3660,8 +3713,13 @@ html.theme-light .ask-panel {
   }
 
   .ask-form {
-    margin: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    margin: 10px 16px 4px;
     padding: 5px 5px 5px 13px;
+  }
+
+  .ask-foot {
+    padding: 0 16px calc(10px + env(safe-area-inset-bottom));
+    font-size: 0.7rem;
   }
 
   .ask-form input {

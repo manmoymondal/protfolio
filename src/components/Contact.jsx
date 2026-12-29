@@ -23,6 +23,17 @@ export default function Contact() {
           <span>{EMAIL}</span>
           <span className="email-action-arrow" aria-hidden="true">↗</span>
         </a>
+
+        <div className="contact-actions">
+          <a
+            className="contact-cv"
+            href="/Manmoy-Mondal-CV.pdf"
+            download="Manmoy-Mondal-CV.pdf"
+          >
+            Download CV
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
       </div>
 
       <div className="colophon">

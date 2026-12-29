@@ -70,6 +70,7 @@ export default function Projects() {
             return (
               <div
                 key={proj.id}
+                id={`project-${proj.id}`}
                 className={`pt-row${isActive ? " is-active" : ""}`}
                 onMouseEnter={() => setActiveIndex(i)}
                 onFocusCapture={() => setActiveIndex(i)}

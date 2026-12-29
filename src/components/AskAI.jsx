@@ -9,9 +9,11 @@ const SUGGESTIONS = [
 ];
 
 const MOBILE_QUERY = "(max-width: 640px)";
-const FLOATING_MIN_HEIGHT = 520;
-const FLOATING_MAX_HEIGHT = 760;
-const FLOATING_MARGIN = 36;
+const FLOATING_MAX_HEIGHT = 1120;
+const FLOATING_MIN_HEIGHT = 620;
+const FLOATING_MIN_VIEWPORT_RATIO = 0.72;
+const TOPBAR_HEIGHT = 52;
+const VIEWPORT_CHROME = TOPBAR_HEIGHT + 30;
 const EMAIL_SPLIT = /([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi;
 const EMAIL_EXACT = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 const EXTERNAL_HREF = /^https?:\/\//i;
@@ -20,8 +22,19 @@ function isExternalHref(href) {
   return EXTERNAL_HREF.test(String(href || ""));
 }
 
-function renderLinkedText(text) {
+function stripRawLinks(text) {
   return String(text || "")
+    .replace(/\[([^\]]+)\]\((?:https?:\/\/|www\.)[^)]+\)/gi, "$1")
+    .replace(/\bhttps?:\/\/[^\s<>"')]+/gi, "")
+    .replace(/\bwww\.[^\s<>"')]+/gi, "")
+    .replace(/\b(?:github\.com|x\.com)\/[^\s<>"')]+/gi, "")
+    .replace(/\s+([.,;:!?])/g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+function renderLinkedText(text) {
+  return stripRawLinks(text)
     .split(EMAIL_SPLIT)
     .map((part, index) =>
       EMAIL_EXACT.test(part) ? (
@@ -71,6 +84,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
   const panelRef = useRef(null);
   const headRef = useRef(null);
   const formRef = useRef(null);
+  const footRef = useRef(null);
   const emptyRef = useRef(null);
   const messagesInnerRef = useRef(null);
   const abortRef = useRef(null);
@@ -87,10 +101,19 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     if (!head || !form) return;
 
     const formStyles = window.getComputedStyle(form);
-    const formHeight =
+    let formHeight =
       form.offsetHeight +
       (parseFloat(formStyles.marginTop) || 0) +
       (parseFloat(formStyles.marginBottom) || 0);
+
+    const foot = footRef.current;
+    if (foot) {
+      const footStyles = window.getComputedStyle(foot);
+      formHeight +=
+        foot.offsetHeight +
+        (parseFloat(footStyles.marginTop) || 0) +
+        (parseFloat(footStyles.marginBottom) || 0);
+    }
 
     let contentHeight = 0;
     if (messagesInnerRef.current) {
@@ -105,9 +128,13 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
 
     const maxHeight = Math.min(
       FLOATING_MAX_HEIGHT,
-      window.innerHeight - FLOATING_MARGIN
+      window.innerHeight - VIEWPORT_CHROME
     );
-    const minHeight = Math.min(FLOATING_MIN_HEIGHT, maxHeight);
+    const preferredMin = Math.max(
+      FLOATING_MIN_HEIGHT,
+      Math.round(window.innerHeight * FLOATING_MIN_VIEWPORT_RATIO)
+    );
+    const minHeight = Math.min(preferredMin, maxHeight);
     const naturalHeight = Math.ceil(head.offsetHeight + contentHeight + formHeight + 2);
     const next = Math.max(minHeight, Math.min(maxHeight, naturalHeight));
     setFloatingHeight((previous) => (previous === next ? previous : next));
@@ -119,7 +146,12 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     const frame = requestAnimationFrame(update);
     const observer =
       typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
-    [headRef.current, formRef.current, messagesInnerRef.current].forEach((el) => {
+    [
+      headRef.current,
+      formRef.current,
+      footRef.current,
+      messagesInnerRef.current,
+    ].forEach((el) => {
       if (el) observer?.observe(el);
     });
     window.addEventListener("resize", update);
@@ -580,7 +612,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
                           <div className="ask-followups">
                             <span className="ask-followups-label">Follow up</span>
                             <div className="ask-followups-list">
-                              {message.followUps.map((followUp) => (
+                              {message.followUps.slice(0, 2).map((followUp) => (
                                 <button
                                   key={followUp}
                                   type="button"
@@ -663,6 +695,9 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
                 </svg>
               </button>
             </form>
+            <p className="ask-foot" ref={footRef}>
+              Verify anything important — answers can be wrong.
+            </p>
           </aside>,
           document.body
         )}
