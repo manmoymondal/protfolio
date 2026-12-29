@@ -521,6 +521,36 @@ html.is-preloading body {
   color: var(--text);
 }
 
+.topbar-section {
+  animation: sectionMarkerIn 0.34s var(--ease) both;
+}
+
+@keyframes sectionMarkerIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-50% + 5px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  z-index: 2;
+  background: linear-gradient(90deg, var(--accent), #f0927c);
+  box-shadow: 0 0 10px var(--accent-ring);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
 .topbar-right {
   justify-self: end;
   display: flex;
@@ -858,6 +888,40 @@ html.is-preloading body {
   font-size: clamp(0.96rem, 1.15vw, 1.08rem);
   line-height: 1.8;
   color: var(--muted);
+}
+
+@keyframes heroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html.is-ready .hero-name,
+html.is-ready .hero-discipline-block,
+html.is-ready .intro-bio,
+html.is-ready .intro-details {
+  animation: heroReveal 0.56s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+html.is-ready .hero-name {
+  animation-delay: 0.03s;
+}
+
+html.is-ready .hero-discipline-block {
+  animation-delay: 0.08s;
+}
+
+html.is-ready .intro-bio {
+  animation-delay: 0.13s;
+}
+
+html.is-ready .intro-details {
+  animation-delay: 0.18s;
 }
 
 .hero-art {
@@ -3879,6 +3943,14 @@ html.theme-light .ask-panel {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html.is-ready .hero-name,
+  html.is-ready .hero-discipline-block,
+  html.is-ready .intro-bio,
+  html.is-ready .intro-details,
+  .topbar-section {
+    animation: none;
+  }
+
   .ask-panel {
     animation: none;
     transition: none;

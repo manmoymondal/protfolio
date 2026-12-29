@@ -13,6 +13,7 @@ function prefersReducedMotion() {
 
 function notifyReady() {
   if (typeof window === "undefined") return;
+  document.documentElement.classList.add("is-ready");
   window.__manmoyPreloaderDone = true;
   window.dispatchEvent(new Event("portfolio:ready"));
 }

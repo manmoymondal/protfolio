@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import HangingWireToggle from "./HangingWireToggle";
 import Dock from "./Dock";
 import { sections } from "../data/sections";
@@ -15,6 +15,27 @@ export default function Topbar({ onPaletteToggle }) {
   const [time, setTime] = useState(() => formatClock(new Date()));
   const active = useActiveSection();
   const activeSection = sections.find((section) => section.id === active) ?? sections[0];
+  const progressRef = useRef(null);
+
+  // Scroll progress line along the bottom edge of the top bar
+  useEffect(() => {
+    const update = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress})`;
+      }
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   // Live local clock
   useEffect(() => {
@@ -35,12 +56,17 @@ export default function Topbar({ onPaletteToggle }) {
   return (
     <>
       <header className="topbar">
-        <div className="topbar-section" aria-label={`Current section: ${activeSection.label}`}>
+        <div
+          key={activeSection.id}
+          className="topbar-section"
+          aria-label={`Current section: ${activeSection.label}`}
+        >
           <span className="topbar-section-no">{activeSection.num}</span>
           <span className="topbar-section-line" aria-hidden="true" />
           <span className="topbar-section-label">{activeSection.label}</span>
         </div>
         <Dock />
+        <span ref={progressRef} className="scroll-progress" aria-hidden="true" />
         <div className="topbar-right">
           <div className="status-time" aria-label="Local time">
             <span className="status-dot" aria-hidden="true" />
