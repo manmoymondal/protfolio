@@ -642,17 +642,37 @@ function normalizeAnswer(text) {
 }
 
 function isRefusalAnswer(answer) {
-  const lower = String(answer || "").toLowerCase();
+  const lower = String(answer || "")
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'");
   return (
     lower.includes("not mentioned") ||
     lower.includes("isn't mentioned") ||
     lower.includes("is not mentioned") ||
     lower.includes("not included in the portfolio") ||
-    lower.includes("can only answer questions about") ||
-    lower.includes("can only help with questions about") ||
+    lower.includes("not on the portfolio") ||
+    lower.includes("isn't on the portfolio") ||
+    lower.includes("is not on the portfolio") ||
+    lower.includes("not in the portfolio") ||
+    lower.includes("not listed") ||
+    lower.includes("not provided") ||
+    lower.includes("not disclosed") ||
+    lower.includes("not specified") ||
+    lower.includes("doesn't specify") ||
+    lower.includes("does not specify") ||
+    lower.includes("doesn't mention") ||
+    lower.includes("does not mention") ||
+    lower.includes("no mention") ||
+    lower.includes("can only answer") ||
+    lower.includes("can only help with") ||
     lower.includes("only answer questions about manmoy") ||
-    lower.includes("don't have information about") ||
-    lower.includes("do not have information about") ||
+    lower.includes("can't answer") ||
+    lower.includes("cannot answer") ||
+    lower.includes("outside the scope") ||
+    lower.includes("unrelated to manmoy") ||
+    lower.includes("not related to manmoy") ||
+    lower.includes("don't have information") ||
+    lower.includes("do not have information") ||
     lower.includes("no information about")
   );
 }
