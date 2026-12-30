@@ -5312,3 +5312,73 @@ html.theme-light .ask-panel {
     gap: 8px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Ember cursor — fine pointer companion with a warm ink trail
+   -------------------------------------------------------------------------- */
+.ember-trail,
+.ember-cursor {
+  display: none;
+  pointer-events: none;
+}
+
+.ember-trail {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 320;
+}
+
+.ember-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 330;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease);
+  will-change: transform;
+}
+
+.ember-cursor-ring {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--text) 34%, transparent);
+  background: color-mix(in srgb, var(--text) 2%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 14%, transparent);
+  transition: opacity 0.25s var(--ease), border-color 0.22s var(--ease),
+    background-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.ember-cursor-ring.is-hover {
+  border-color: color-mix(in srgb, var(--accent) 85%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  box-shadow: 0 0 24px -4px var(--accent-ring);
+}
+
+.ember-cursor-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 8px var(--accent),
+    0 0 20px var(--accent-ring);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.has-ember-cursor,
+  html.has-ember-cursor * {
+    cursor: none !important;
+  }
+
+  html.has-ember-cursor .ember-trail,
+  html.has-ember-cursor .ember-cursor {
+    display: block;
+  }
+
+  html.ember-cursor-active .ember-cursor {
+    opacity: 1;
+  }
+}

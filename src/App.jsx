@@ -12,6 +12,7 @@ import Contact from "./components/Contact";
 import Toast from "./components/Toast";
 import CommandPalette from "./components/CommandPalette";
 import MusicPlayer from "./components/MusicPlayer";
+import EmberCursor from "./components/EmberCursor";
 import AskAI from "./components/AskAI";
 import { EMAIL } from "./data/projects";
 import { sections } from "./data/sections";
@@ -26,10 +27,20 @@ function getInitialBgMode() {
   return "ON";
 }
 
+function getInitialEmberCursor() {
+  if (typeof window === "undefined") return true;
+  try {
+    return localStorage.getItem("manmoy_portfolio_ember_cursor") !== "off";
+  } catch {
+    return true;
+  }
+}
+
 function Portfolio() {
   const { theme, toggle: toggleTheme } = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  const [emberCursor, setEmberCursor] = useState(getInitialEmberCursor);
   const [bgMode, setBgMode] = useState(getInitialBgMode);
   const [toast, setToast] = useState({ visible: false, message: "" });
 
@@ -39,6 +50,17 @@ function Portfolio() {
     document.body.classList.toggle("bg-3d-low", bgMode === "LOW");
     document.body.classList.toggle("bg-3d-off", bgMode === "OFF");
   }, [bgMode]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "manmoy_portfolio_ember_cursor",
+        emberCursor ? "on" : "off"
+      );
+    } catch {
+      // Ignore storage failures; the toggle still works for this session.
+    }
+  }, [emberCursor]);
 
   useEffect(
     () => () => {
@@ -150,6 +172,14 @@ function Portfolio() {
     setBgMode((prev) => BG_MODES[(BG_MODES.indexOf(prev) + 1) % BG_MODES.length]);
   }, []);
 
+  const toggleEmberCursor = useCallback(() => {
+    const next = !emberCursor;
+    setEmberCursor(next);
+    showToast(
+      next ? "Ember cursor on" : "Ember cursor off — normal cursor restored"
+    );
+  }, [emberCursor, showToast]);
+
   const openAsk = useCallback(() => setAskOpen(true), []);
   const closeAsk = useCallback(() => setAskOpen(false), []);
 
@@ -187,6 +217,12 @@ function Portfolio() {
       label: `Cycle 3D background (now ${bgMode})`,
       hint: "3D",
       action: cycleBg,
+    },
+    {
+      id: "ember-cursor",
+      label: emberCursor ? "Turn off ember cursor" : "Turn on ember cursor",
+      hint: emberCursor ? "On" : "Off",
+      action: toggleEmberCursor,
     },
     {
       id: "copy-email",
@@ -242,6 +278,8 @@ function Portfolio() {
       </div>
 
       <MusicPlayer />
+
+      <EmberCursor enabled={emberCursor} />
 
       <CommandPalette
         isOpen={paletteOpen}
