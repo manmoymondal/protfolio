@@ -330,14 +330,15 @@ html.is-preloading body {
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(22px, 3.2vw, 42px) var(--pad-x) clamp(24px, 3.4vw, 44px);
+  overflow: hidden;
   background-color: var(--bg);
   background-image: radial-gradient(
-    900px 520px at 82% -8%,
+    880px 540px at 46% 48%,
     var(--glow-accent),
-    transparent 62%
+    transparent 68%
   );
   color: var(--text);
-  transition: transform 0.78s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 1.06s cubic-bezier(0.76, 0, 0.24, 1), box-shadow 0.85s ease;
   will-change: transform;
 }
 
@@ -347,32 +348,41 @@ html.is-preloading body {
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 5;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  opacity: 0.55;
   pointer-events: none;
+}
+
+.preloader-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+html.theme-light .preloader-grain {
+  opacity: 0.025;
+  mix-blend-mode: multiply;
 }
 
 .preloader.is-leaving {
-  transform: translateY(-100%);
+  transform: translateY(-101%);
+  box-shadow: 0 46px 80px -18px rgba(0, 0, 0, 0.6);
   pointer-events: none;
 }
 
-.preloader.is-leaving::after {
-  opacity: 0.9;
+html.theme-light .preloader.is-leaving {
+  box-shadow: 0 46px 80px -24px rgba(40, 28, 18, 0.35);
 }
 
-.preloader.is-leaving .preloader-center {
-  transform: translateY(-5vh);
-  opacity: 0;
-  transition: transform 0.72s var(--ease), opacity 0.5s ease;
-}
-
-.preloader.is-leaving .preloader-top,
-.preloader.is-leaving .preloader-track {
-  opacity: 0;
-  transition: opacity 0.28s ease;
+.preloader-top,
+.preloader-center {
+  position: relative;
+  z-index: 2;
 }
 
 .preloader-top {
@@ -420,27 +430,26 @@ html.is-preloading body {
 }
 
 .preloader-center {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0;
   width: 100%;
-  transition: transform 0.55s var(--ease), opacity 0.4s ease;
 }
 
-.preloader-signature {
+.preloader-stage {
   position: relative;
-  width: min(86vw, 980px);
+  width: min(86vw, 900px);
   transform: rotate(-4.5deg);
   transform-origin: 50% 55%;
 }
 
-.preloader-signature-text {
+.preloader-stage-text {
   position: relative;
 }
 
-.preloader-signature-text > svg {
+.preloader-stage-text > svg {
   display: block;
   width: 100%;
   height: auto;
@@ -451,129 +460,45 @@ html.is-preloading body {
   fill: var(--text);
 }
 
-.preloader-nib {
+.preloader-ink-role {
+  opacity: 0.8;
+}
+
+.preloader-pen {
   position: absolute;
   left: 0;
   top: 0;
   z-index: 3;
-  width: clamp(30px, 3.9vw, 52px);
-  transform: translate(-50%, calc(-95% - var(--nib-lift, 0px)));
+  display: block;
+  width: clamp(24px, 2.9vw, 38px);
+  aspect-ratio: 140 / 760;
+  transform: translate(-50%, calc(-99.2% - var(--pen-lift, 0px)));
   opacity: 0;
   pointer-events: none;
-  filter: drop-shadow(0 7px 9px color-mix(in srgb, #000 34%, transparent));
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
   will-change: left, top, opacity, transform;
 }
 
-.preloader-nib-tilt {
+html.theme-light .preloader-pen {
+  filter: drop-shadow(0 8px 10px rgba(30, 20, 12, 0.28));
+}
+
+.preloader-pen-tilt {
   display: block;
-  transform-origin: 50% 95.2%;
-  transform: rotate(32deg);
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 99.2%;
+  transform: rotate(34deg);
   will-change: transform;
 }
 
-.preloader-nib svg {
+.preloader-pen svg {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
 }
 
-.preloader-flourish {
-  display: block;
-  width: 86%;
-  height: auto;
-  margin: clamp(2px, 0.8vw, 10px) auto 0;
-  overflow: visible;
-}
-
-.preloader-flourish path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.1;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: preFlourish 0.44s cubic-bezier(0.25, 0.7, 0.3, 1) 1.96s forwards;
-}
-
-.preloader-role {
-  margin: clamp(18px, 2.6vw, 32px) 0 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(1.2rem, 2.5vw, 2rem);
-  line-height: 1.1;
-  color: var(--muted);
-  opacity: 0;
-  animation: preRoleIn 0.46s var(--ease) 2.04s forwards;
-}
-
-.preloader-track {
-  position: relative;
-  height: 1px;
-  background: var(--rule);
-  opacity: 0;
-  animation: preFadeIn 0.5s var(--ease) 0.3s forwards;
-}
-
-.preloader-bar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 0;
-  background: linear-gradient(90deg, var(--accent), #f0927c);
-  animation: preBar 2.3s cubic-bezier(0.65, 0, 0.35, 1) 0.08s forwards;
-}
-
-.preloader-bar::after {
-  content: "";
-  position: absolute;
-  right: -3px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translate(50%, -50%);
-  box-shadow: 0 0 12px var(--accent), 0 0 24px var(--accent-ring);
-}
-
-@keyframes preFlourish {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes preRoleIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes preFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes preBar {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
-}
 
 @keyframes preDot {
   0%,
@@ -582,6 +507,16 @@ html.is-preloading body {
   }
   50% {
     opacity: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .preloader-stage {
+    width: 88vw;
+  }
+
+  .preloader-pen {
+    width: 24px;
   }
 }
 
