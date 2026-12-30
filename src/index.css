@@ -422,45 +422,89 @@ html.is-preloading body {
 .preloader-center {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  transition: transform 0.55s var(--ease), opacity 0.4s ease;
 }
 
-.preloader-name {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(3.4rem, 8.4vw, 7.6rem);
-  line-height: 0.84;
-  letter-spacing: -0.035em;
-  color: var(--text);
+.preloader-signature {
+  position: relative;
+  width: min(86vw, 980px);
+  transform: rotate(-4.5deg);
+  transform-origin: 50% 55%;
 }
 
-.preloader-name-line {
+.preloader-signature-text {
+  position: relative;
+}
+
+.preloader-signature-text > svg {
   display: block;
-  overflow: hidden;
-  padding-bottom: 0.07em;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-.preloader-name-line > span {
+.preloader-ink-ribbon {
+  fill: var(--text);
+}
+
+.preloader-nib {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: clamp(30px, 3.9vw, 52px);
+  transform: translate(-50%, calc(-95% - var(--nib-lift, 0px)));
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 7px 9px color-mix(in srgb, #000 34%, transparent));
+  will-change: left, top, opacity, transform;
+}
+
+.preloader-nib-tilt {
   display: block;
-  transform: translateY(112%);
-  animation: preNameIn 0.85s var(--ease) 0.08s forwards;
+  transform-origin: 50% 95.2%;
+  transform: rotate(32deg);
+  will-change: transform;
 }
 
-.preloader-name-line:nth-child(2) > span {
-  animation-delay: 0.18s;
+.preloader-nib svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.preloader-flourish {
+  display: block;
+  width: 86%;
+  height: auto;
+  margin: clamp(2px, 0.8vw, 10px) auto 0;
+  overflow: visible;
+}
+
+.preloader-flourish path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: preFlourish 0.44s cubic-bezier(0.25, 0.7, 0.3, 1) 1.96s forwards;
 }
 
 .preloader-role {
-  margin: 0;
+  margin: clamp(18px, 2.6vw, 32px) 0 0;
   font-family: var(--font-serif);
   font-style: italic;
   font-size: clamp(1.2rem, 2.5vw, 2rem);
   line-height: 1.1;
   color: var(--muted);
   opacity: 0;
-  animation: preFadeIn 0.7s var(--ease) 0.5s forwards;
+  animation: preRoleIn 0.46s var(--ease) 2.04s forwards;
 }
 
 .preloader-track {
@@ -478,7 +522,7 @@ html.is-preloading body {
   bottom: 0;
   width: 0;
   background: linear-gradient(90deg, var(--accent), #f0927c);
-  animation: preBar 1.15s cubic-bezier(0.65, 0, 0.35, 1) 0.1s forwards;
+  animation: preBar 2.3s cubic-bezier(0.65, 0, 0.35, 1) 0.08s forwards;
 }
 
 .preloader-bar::after {
@@ -494,14 +538,21 @@ html.is-preloading body {
   box-shadow: 0 0 12px var(--accent), 0 0 24px var(--accent-ring);
 }
 
-@keyframes preNameIn {
+@keyframes preFlourish {
   to {
-    transform: translateY(0);
+    stroke-dashoffset: 0;
   }
 }
 
-.preloader-center {
-  transition: transform 0.55s var(--ease), opacity 0.4s ease;
+@keyframes preRoleIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes preFadeIn {
