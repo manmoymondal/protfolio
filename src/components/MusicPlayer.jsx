@@ -4,8 +4,35 @@ import { tracks } from "../data/music";
 const STATE_KEY = "manmoy_portfolio_music_v1";
 const PROMPT_DELAY_MS = 700;
 const PROMPT_FALLBACK_MS = 3400;
+const PROMPT_AUTO_COLLAPSE_MS = 6500;
+const PROMPT_SCROLL_COLLAPSE_PX = 90;
 
 const pad = (n) => String(n).padStart(2, "0");
+
+const PROMPT_WAVE = [
+  { h: 4, d: 0.92, dl: -0.1 },
+  { h: 8, d: 1.08, dl: -0.24 },
+  { h: 13, d: 0.84, dl: -0.38 },
+  { h: 6, d: 1.18, dl: -0.52 },
+  { h: 17, d: 0.78, dl: -0.66 },
+  { h: 10, d: 1.02, dl: -0.8 },
+  { h: 5, d: 0.88, dl: -0.94 },
+  { h: 14, d: 1.14, dl: -1.08 },
+  { h: 8, d: 0.82, dl: -1.22 },
+  { h: 19, d: 1.06, dl: -1.36 },
+  { h: 11, d: 0.9, dl: -1.5 },
+  { h: 6, d: 1.2, dl: -1.64 },
+  { h: 16, d: 0.8, dl: -1.78 },
+  { h: 9, d: 1.04, dl: -1.92 },
+  { h: 4, d: 0.94, dl: -2.06 },
+  { h: 12, d: 1.12, dl: -2.2 },
+  { h: 7, d: 0.86, dl: -2.34 },
+  { h: 15, d: 1.0, dl: -2.48 },
+  { h: 6, d: 0.9, dl: -2.62 },
+  { h: 10, d: 1.16, dl: -2.76 },
+  { h: 4, d: 0.84, dl: -2.9 },
+  { h: 7, d: 1.02, dl: -3.04 },
+];
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -155,6 +182,29 @@ export default function MusicPlayer() {
     };
   }, [promptDone]);
 
+  // Collapse the suggestion into a compact chip after a few seconds or on scroll.
+  useEffect(() => {
+    if (!promptVisible) return undefined;
+
+    const collapse = () => {
+      setPromptVisible(false);
+      setPromptDone(true);
+    };
+
+    const timer = window.setTimeout(collapse, PROMPT_AUTO_COLLAPSE_MS);
+    const onScroll = () => {
+      if (window.scrollY > PROMPT_SCROLL_COLLAPSE_PX) collapse();
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [promptVisible]);
+
   // Pause when the tab is hidden; resume only if it was playing.
   useEffect(() => {
     const onVisibility = () => {
@@ -229,6 +279,8 @@ export default function MusicPlayer() {
 
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
+  const volumePercent = Math.round((muted ? 0 : volume) * 100);
+
   return (
     <>
       <audio ref={audioRef} preload="none" />
@@ -239,8 +291,12 @@ export default function MusicPlayer() {
           aria-label="Music suggestion"
           aria-live="polite"
         >
+          <span className="sound-prompt-orb" aria-hidden="true" />
+          <span className="sound-prompt-grooves" aria-hidden="true" />
+          <span className="sound-prompt-sheen" aria-hidden="true" />
+
           <div className="sound-prompt-head">
-            <span className="label">Soundtrack</span>
+            <span className="label sound-prompt-label">Soundtrack · Optional</span>
             <button
               type="button"
               className="sound-prompt-close"
@@ -260,12 +316,33 @@ export default function MusicPlayer() {
             </button>
           </div>
 
-          <p className="sound-prompt-title">
-            Want some music while you browse?
-          </p>
-          <p className="sound-prompt-copy">
-            A quiet soundtrack for the site. It only plays if you ask.
-          </p>
+          <div className="sound-prompt-body">
+            <span className="sound-prompt-deck" aria-hidden="true">
+              <span className="sound-disc sound-disc--prompt">
+                <span className="sound-disc-label">M</span>
+              </span>
+            </span>
+            <div className="sound-prompt-copy-wrap">
+              <p className="sound-prompt-title">
+                A quiet score <em>for the scroll.</em>
+              </p>
+              <p className="sound-prompt-copy">
+                Three instrumental pieces. It only plays if you ask.
+              </p>
+              <div className="sound-prompt-wave" aria-hidden="true">
+                {PROMPT_WAVE.map((bar, i) => (
+                  <i
+                    key={i}
+                    style={{
+                      "--h": `${bar.h}px`,
+                      "--d": `${bar.d}s`,
+                      "--dl": `${bar.dl}s`,
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
 
           <div className="sound-prompt-actions">
             <button
@@ -273,43 +350,60 @@ export default function MusicPlayer() {
               className="sound-prompt-play"
               onClick={handlePromptPlay}
             >
-              Play music
+              <span className="sound-prompt-play-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M6 3.5 20 12 6 20.5v-17Z" />
+                </svg>
+              </span>
+              Play soundtrack
             </button>
             <button
               type="button"
               className="sound-prompt-later"
               onClick={dismissPrompt}
             >
-              No thanks
+              Not now
             </button>
           </div>
         </aside>
       ) : hasStarted ? (
-        <div className="player">
+        <div className={`player${isPlaying ? " is-playing" : ""}`}>
           {expanded && (
             <div className="player-panel" id="player-panel">
               <div className="player-panel-head">
                 <span className="label">Soundtrack</span>
-                <span className="label">
-                  {pad(trackIndex + 1)} / {pad(tracks.length)}
+                <span className="player-panel-count">
+                  {pad(trackIndex + 1)}
+                  <span> / {pad(tracks.length)}</span>
                 </span>
               </div>
 
-              <div className="player-list">
-                {tracks.map((item, i) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`player-list-item${i === trackIndex ? " is-current" : ""}`}
-                    onClick={() => selectTrack(i)}
-                    aria-label={`Play ${item.title} by ${item.artist}`}
-                    aria-current={i === trackIndex ? "true" : undefined}
-                  >
-                    <span className="player-list-no">{pad(i + 1)}</span>
-                    <span className="player-list-title">{item.title}</span>
-                    <span className="player-list-artist">{item.artist}</span>
-                  </button>
-                ))}
+              <div className="player-now">
+                <span
+                  className={`sound-disc sound-disc--deck${isPlaying ? " is-spinning" : ""}`}
+                  aria-hidden="true"
+                >
+                  <span className="sound-disc-label">M</span>
+                </span>
+                <div className="player-now-meta">
+                  <span className="player-now-kicker">
+                    {isPlaying ? "Now playing" : "Paused"}
+                  </span>
+                  <span className="player-now-title" title={track.title}>
+                    {track.title}
+                  </span>
+                  <span className="player-now-artist">{track.artist}</span>
+                </div>
+                <div
+                  className={`player-bars${isPlaying ? " is-playing" : ""}`}
+                  aria-hidden="true"
+                >
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </div>
               </div>
 
               <div
@@ -332,10 +426,14 @@ export default function MusicPlayer() {
                   }
                 }}
               >
-                <div
-                  className="player-progress-fill"
-                  style={{ width: `${progress}%` }}
-                />
+                <div className="player-progress-track">
+                  <div
+                    className="player-progress-fill"
+                    style={{ width: `${progress}%` }}
+                  >
+                    <span className="player-progress-knob" />
+                  </div>
+                </div>
               </div>
               <div className="player-times">
                 <span>{formatTime(currentTime)}</span>
@@ -372,12 +470,55 @@ export default function MusicPlayer() {
                   max="1"
                   step="0.05"
                   value={muted ? 0 : volume}
+                  style={{ "--vol": `${volumePercent}%` }}
                   onChange={(e) => {
                     setMuted(false);
                     setVolume(parseFloat(e.target.value));
                   }}
                   aria-label="Volume"
                 />
+                <span className="player-volume-value">{volumePercent}%</span>
+              </div>
+
+              <div className="player-queue">
+                <div className="player-queue-head">
+                  <span className="label">Queue</span>
+                  <span className="label">{pad(tracks.length)} pieces</span>
+                </div>
+                <div className="player-list">
+                  {tracks.map((item, i) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`player-list-item${i === trackIndex ? " is-current" : ""}`}
+                      style={{ "--queue-delay": `${i * 45}ms` }}
+                      onClick={() => selectTrack(i)}
+                      aria-label={`Play ${item.title} by ${item.artist}`}
+                      aria-current={i === trackIndex ? "true" : undefined}
+                    >
+                      <span className="player-list-no">{pad(i + 1)}</span>
+                      <span className="player-list-copy">
+                        <span className="player-list-title">{item.title}</span>
+                        <span className="player-list-artist">{item.artist}</span>
+                      </span>
+                      <span className="player-list-state" aria-hidden="true">
+                        {i === trackIndex ? (
+                          <span
+                            className={`player-list-eq${isPlaying ? " is-playing" : ""}`}
+                          >
+                            <i />
+                            <i />
+                            <i />
+                          </span>
+                        ) : (
+                          <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 3.5 20 12 6 20.5v-17Z" />
+                          </svg>
+                        )}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <p className="player-credit">
@@ -409,16 +550,26 @@ export default function MusicPlayer() {
               aria-label={isPlaying ? "Pause" : "Play"}
             >
               {isPlaying ? (
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="5" y="4" width="5" height="16" />
-                  <rect x="14" y="4" width="5" height="16" />
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="5" y="4" width="5" height="16" rx="1" />
+                  <rect x="14" y="4" width="5" height="16" rx="1" />
                 </svg>
               ) : (
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M6 3.5 20 12 6 20.5v-17Z" />
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M7 3.5 20 12 7 20.5v-17Z" />
                 </svg>
               )}
             </button>
+
+            <div className="player-meta">
+              <span className="player-kicker">
+                {isPlaying ? "Now playing" : "Paused"} · {pad(trackIndex + 1)}/
+                {pad(tracks.length)}
+              </span>
+              <span className="player-track" title={track.title}>
+                {track.title}
+              </span>
+            </div>
 
             <div
               className={`player-bars${isPlaying ? " is-playing" : ""}`}
@@ -428,15 +579,7 @@ export default function MusicPlayer() {
               <span />
               <span />
               <span />
-            </div>
-
-            <div className="player-meta">
-              <span className="player-kicker">
-                {isPlaying ? "Now Playing" : "Paused"} · {track.artist}
-              </span>
-              <span className="player-track" title={track.title}>
-                {track.title}
-              </span>
+              <span />
             </div>
 
             <div className="player-actions">
@@ -448,7 +591,7 @@ export default function MusicPlayer() {
               >
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M5 4.5 15 12 5 19.5v-15Z" />
-                  <rect x="16.5" y="4.5" width="2.5" height="15" />
+                  <rect x="16.5" y="4.5" width="2.5" height="15" rx="1" />
                 </svg>
               </button>
               <button
@@ -470,6 +613,12 @@ export default function MusicPlayer() {
                 )}
               </button>
             </div>
+
+            <span
+              className="player-mini-progress"
+              style={{ width: `${progress}%` }}
+              aria-hidden="true"
+            />
           </div>
         </div>
       ) : promptDone ? (
@@ -479,20 +628,18 @@ export default function MusicPlayer() {
           onClick={() => playIndex(trackIndexRef.current)}
           aria-label={`Play music — ${track.title}`}
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M9 18V5l11-2v13" />
-            <circle cx="6" cy="18" r="3" />
-            <circle cx="17" cy="16" r="3" />
-          </svg>
-          <span>Music: off</span>
+          <span className="sound-disc sound-disc--idle" aria-hidden="true">
+            <span className="sound-disc-label">M</span>
+          </span>
+          <span className="sound-idle-copy">
+            <span className="sound-idle-kicker">Soundtrack</span>
+            <span className="sound-idle-label">Play music</span>
+          </span>
+          <span className="sound-idle-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 3.5 20 12 6 20.5v-17Z" />
+            </svg>
+          </span>
         </button>
       ) : null}
     </>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { projects } from "../data/projects";
 import { liveSyncInfo, useGithubRepos } from "../hooks/useGithub";
 
@@ -21,6 +21,31 @@ function formatRepoDate(iso) {
 export default function Projects() {
   const [activeIndex, setActiveIndex] = useState(0);
   const { repos, syncedAt, status } = useGithubRepos();
+
+  // Warm the preview plate images once the preloader leaves so hover switches instantly.
+  useEffect(() => {
+    let timerId;
+
+    const preload = () => {
+      projects.forEach((project) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = project.image;
+      });
+    };
+
+    if (window.__manmoyPreloaderDone) {
+      preload();
+    } else {
+      window.addEventListener("portfolio:ready", preload, { once: true });
+      timerId = window.setTimeout(preload, 2600);
+    }
+
+    return () => {
+      window.removeEventListener("portfolio:ready", preload);
+      if (timerId) window.clearTimeout(timerId);
+    };
+  }, []);
 
   const liveProjects = useMemo(
     () =>
@@ -120,16 +145,32 @@ export default function Projects() {
             </div>
 
             <a
-              className="plate-frame hatch"
+              className="plate-frame"
               href={active.url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Open ${active.title} on GitHub`}
             >
+              <span className="plate-media">
+                <img
+                  className="plate-image"
+                  src={active.image}
+                  alt={active.imageAlt}
+                  width="1200"
+                  height="600"
+                />
+              </span>
               <span className="plate-frame-inner">
-                <span className="plate-index" aria-hidden="true">
-                  {pad(activeIndex + 1)}
-                </span>
+                {active.flow?.length ? (
+                  <span className="plate-flow" aria-hidden="true">
+                    {active.flow.map((step) => (
+                      <span key={step} className="plate-flow-step">
+                        {step}
+                      </span>
+                    ))}
+                  </span>
+                ) : null}
+
                 <span className="plate-frame-foot">
                   <span className="plate-name">{active.title}</span>
                   <span className="plate-open">View repo ↗</span>
