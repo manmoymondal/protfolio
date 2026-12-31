@@ -9,6 +9,13 @@ const SUGGESTIONS = [
 ];
 
 const ASK_STORAGE_KEY = "manmoy_ask_chat_v1";
+const INVITE_DELAY_MS = 900;
+const INVITE_FALLBACK_MS = 3400;
+const INVITE_DURATION_MS = 12000;
+const INVITE_SCROLL_HIDE_PX = 90;
+const INVITE_MOBILE_QUERY = "(max-width: 640px)";
+const MUSIC_PROMPT_DONE_EVENT = "portfolio:music-prompt-done";
+const MUSIC_PROMPT_FALLBACK_MS = 7800;
 
 function loadStoredMessages() {
   if (typeof window === "undefined") return [];
@@ -113,6 +120,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
   const [messages, setMessages] = useState(loadStoredMessages);
   const [loading, setLoading] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState(-1);
+  const [inviteVisible, setInviteVisible] = useState(false);
   const [floatingHeight, setFloatingHeight] = useState(null);
   const isMobile = useIsMobile();
 
@@ -129,6 +137,17 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
   const doneInfoRef = useRef(null);
   const pumpRef = useRef(null);
   const copyTimerRef = useRef(null);
+  const inviteShownRef = useRef(false);
+  const inviteDismissedRef = useRef(false);
+  const isOpenRef = useRef(isOpen);
+
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+    if (isOpen) {
+      inviteDismissedRef.current = true;
+      setInviteVisible(false);
+    }
+  }, [isOpen]);
 
   // Floating window at every viewport width: start at a comfortable medium
   // height and grow with the conversation, capping at the viewport or 760px.
@@ -251,6 +270,106 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
       // Ignore storage failures; the chat still works for this page view.
     }
   }, [messages]);
+
+  // Brief invitation after the preloader leaves. On small screens it waits for
+  // the music prompt to collapse so the two never cover each other.
+  useEffect(() => {
+    let cancelled = false;
+    let readyHandled = false;
+    let revealTimer = null;
+    let readyFallback = null;
+    let musicFallback = null;
+    let onMusicDone = null;
+
+    const scheduleReveal = (delay) => {
+      if (cancelled || inviteShownRef.current || inviteDismissedRef.current) return;
+      revealTimer = window.setTimeout(() => {
+        if (cancelled || inviteDismissedRef.current || isOpenRef.current) return;
+        if (window.scrollY > INVITE_SCROLL_HIDE_PX) {
+          inviteDismissedRef.current = true;
+          return;
+        }
+        inviteShownRef.current = true;
+        setInviteVisible(true);
+      }, delay);
+    };
+
+    const afterReady = () => {
+      if (
+        cancelled ||
+        readyHandled ||
+        inviteShownRef.current ||
+        inviteDismissedRef.current
+      ) {
+        return;
+      }
+      readyHandled = true;
+      window.clearTimeout(readyFallback);
+
+      if (window.matchMedia(INVITE_MOBILE_QUERY).matches) {
+        let settled = false;
+        onMusicDone = () => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(musicFallback);
+          scheduleReveal(350);
+        };
+        window.addEventListener(MUSIC_PROMPT_DONE_EVENT, onMusicDone, {
+          once: true,
+        });
+        musicFallback = window.setTimeout(
+          onMusicDone,
+          MUSIC_PROMPT_FALLBACK_MS
+        );
+      } else {
+        scheduleReveal(INVITE_DELAY_MS);
+      }
+    };
+
+    if (window.__manmoyPreloaderDone) {
+      afterReady();
+    } else {
+      window.addEventListener("portfolio:ready", afterReady, { once: true });
+      readyFallback = window.setTimeout(afterReady, INVITE_FALLBACK_MS);
+    }
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(revealTimer);
+      window.clearTimeout(readyFallback);
+      window.clearTimeout(musicFallback);
+      window.removeEventListener("portfolio:ready", afterReady);
+      if (onMusicDone) {
+        window.removeEventListener(MUSIC_PROMPT_DONE_EVENT, onMusicDone);
+      }
+    };
+  }, []);
+
+  // Auto-collapse the invitation after ~12 seconds, or on scroll / Escape.
+  useEffect(() => {
+    if (!inviteVisible) return undefined;
+
+    const dismiss = () => {
+      inviteDismissedRef.current = true;
+      setInviteVisible(false);
+    };
+    const timer = window.setTimeout(dismiss, INVITE_DURATION_MS);
+    const onScroll = () => {
+      if (window.scrollY > INVITE_SCROLL_HIDE_PX) dismiss();
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") dismiss();
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [inviteVisible]);
 
   const stopPump = () => {
     if (pumpRef.current) {
@@ -575,12 +694,72 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
       lastMessage.content
   );
   const busy = loading || messages.some((message) => message.streaming);
+  const showInvite = inviteVisible && !isOpen;
 
   return (
     <>
+      {showInvite && (
+        <aside
+          className="ask-invite"
+          aria-label="Ask AI suggestion"
+          aria-live="polite"
+        >
+          <span className="ask-invite-above">
+            <svg
+              className="ask-invite-spark"
+              viewBox="0 0 14 14"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M7 0.8C7.5 4 8.8 5.4 12.2 6.4C8.8 7 7.5 8.4 7 12C6.5 8.4 5.2 7 1.8 6.4C5.2 5.4 6.5 4 7 0.8Z" />
+            </svg>
+            Curious?
+          </span>
+          <p className="ask-invite-title">
+            Know about{" "}
+            <span className="ask-invite-name">
+              Manmoy
+              <svg
+                className="ask-invite-underline"
+                viewBox="0 0 100 12"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  pathLength="1"
+                  d="M2 7C20 2.5 43 9.5 64 5.5C78 3 89 4.5 98 3.5"
+                />
+              </svg>
+            </span>
+            ?
+          </p>
+          <p className="ask-invite-sub">Ask his AI assistant.</p>
+          <span className="ask-invite-cursor" aria-hidden="true">
+            <svg viewBox="0 0 70 106" focusable="false">
+              <path
+                className="ask-arrow-body"
+                pathLength="1"
+                d="M12 27C9 20 18 12 29 9C43 5 58 10 63 23C67 34 60 45 49 48C40 51 27 51 25 43C24 36 34 32 42 37C49 42 49 53 53 64C57 75 50 85 40 90C35 92 31 94 27 95"
+              />
+              <path
+                className="ask-arrow-head"
+                pathLength="1"
+                d="M29 72C28 80 27 88 27 95C38 94 49 97 59 102"
+              />
+            </svg>
+            <span className="ask-invite-ring" />
+            <span className="ask-invite-glint ask-invite-glint-a" />
+            <span className="ask-invite-glint ask-invite-glint-b" />
+          </span>
+        </aside>
+      )}
+
       <button
         type="button"
-        className={`ask-toggle${isOpen ? " is-open" : ""}`}
+        className={`ask-toggle${isOpen ? " is-open" : ""}${
+          showInvite ? " is-inviting" : ""
+        }`}
         onClick={() => (isOpen ? onClose() : onOpen())}
         aria-expanded={isOpen}
         aria-controls="ask-panel"

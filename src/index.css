@@ -4624,6 +4624,307 @@ html.theme-light .command-palette {
    Ask AI — side panel (desktop), floating window (tablet/laptop),
    full screen (mobile) + corner entry
    -------------------------------------------------------------------------- */
+.ask-invite {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% + 56px);
+  width: max-content;
+  max-width: min(272px, calc(100vw - 32px));
+  padding: 1px 0 1px 16px;
+  text-align: left;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: calc(100% - 84px) 100%;
+  animation: askInviteBloom 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ask-invite::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    var(--accent) 0 24%,
+    var(--rule-strong) 24% 100%
+  );
+  transform-origin: center top;
+  animation: askInviteRule 0.55s var(--ease) 0.18s both;
+  pointer-events: none;
+}
+
+.ask-invite::after {
+  content: "";
+  position: absolute;
+  inset: -30px -36px -28px -42px;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side at 54% 50%,
+    color-mix(in srgb, var(--bg) 94%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 74%, transparent) 48%,
+    transparent 100%
+  );
+  filter: blur(5px);
+  pointer-events: none;
+}
+
+@keyframes askInviteBloom {
+  from {
+    opacity: 0;
+    transform: translateY(12px) rotate(-4.5deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-1.25deg);
+  }
+}
+
+@keyframes askInviteRule {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.ask-invite-above {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.57rem;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ask-invite-spark {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  fill: var(--accent);
+  transform-origin: center;
+  animation: askSparkTwinkle 2.6s ease-in-out 0.4s infinite;
+}
+
+@keyframes askSparkTwinkle {
+  0%,
+  100% {
+    transform: scale(0.82) rotate(0deg);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.14) rotate(28deg);
+    opacity: 1;
+  }
+}
+
+.ask-invite-title {
+  margin: 8px 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.56rem;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.ask-invite-name {
+  position: relative;
+  display: inline-block;
+}
+
+.ask-invite-underline {
+  position: absolute;
+  left: -1%;
+  bottom: -0.22em;
+  width: 102%;
+  height: 0.34em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ask-invite-underline path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: askArrowDraw 0.62s var(--ease) 0.42s forwards;
+}
+
+.ask-invite-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 9px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.ask-invite-sub::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  flex: none;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+.ask-invite-cursor {
+  position: absolute;
+  right: 118px;
+  bottom: -50px;
+  width: 42px;
+  height: 61px;
+  filter: drop-shadow(0 6px 9px rgba(0, 0, 0, 0.38));
+  transform-origin: 40% 20%;
+  animation: askCursorBob 2.5s ease-in-out 0.35s infinite;
+}
+
+html.theme-light .ask-invite-cursor {
+  filter: drop-shadow(0 6px 9px rgba(60, 45, 30, 0.22));
+}
+
+.ask-invite-cursor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ask-invite-cursor svg path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: askArrowDraw 0.82s var(--ease) 0.26s forwards;
+}
+
+.ask-invite-cursor .ask-arrow-head {
+  animation-delay: 0.94s;
+}
+
+@keyframes askArrowDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ask-invite-ring {
+  position: absolute;
+  left: 39%;
+  top: 90%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: askCursorRing 2.5s ease-out 1.05s infinite;
+}
+
+.ask-invite-glint {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  clip-path: polygon(
+    50% 0%,
+    61% 39%,
+    100% 50%,
+    61% 61%,
+    50% 100%,
+    39% 61%,
+    0% 50%,
+    39% 39%
+  );
+  opacity: 0;
+  animation: askGlint 2.7s ease-in-out 1.05s infinite;
+}
+
+.ask-invite-glint-a {
+  left: 6%;
+  top: 15%;
+}
+
+.ask-invite-glint-b {
+  right: 4%;
+  top: 58%;
+  width: 4px;
+  height: 4px;
+  animation-delay: 1.65s;
+}
+
+@keyframes askGlint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  45% {
+    opacity: 0.9;
+    transform: scale(1) rotate(35deg);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(0.6) rotate(60deg);
+  }
+}
+
+@keyframes askCursorBob {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  42% {
+    transform: translate(2px, 4px) rotate(4deg);
+  }
+  58% {
+    transform: translate(1px, 2px) rotate(1deg);
+  }
+}
+
+@keyframes askCursorRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0.85;
+  }
+  45%,
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes askToggleInvite {
+  0%,
+  100% {
+    box-shadow:
+      0 18px 38px -18px rgba(0, 0, 0, 0.9),
+      0 0 0 3px var(--accent-soft),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+  50% {
+    box-shadow:
+      0 20px 44px -18px rgba(0, 0, 0, 0.9),
+      0 0 0 6px color-mix(in srgb, var(--accent) 13%, transparent),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+}
+
 .ask-toggle {
   position: relative;
   display: inline-flex;
@@ -4714,12 +5015,39 @@ html.theme-light .ask-toggle {
     0 7px 18px -5px rgba(224, 79, 51, 0.85);
 }
 
-.ask-toggle.is-open {
+.ask-toggle.is-open,
+.ask-toggle.is-inviting {
   border-color: var(--accent);
   box-shadow:
     0 18px 38px -18px rgba(0, 0, 0, 0.9),
     0 0 0 4px var(--accent-soft),
     inset 0 1px 0 var(--glass-highlight);
+}
+
+.ask-toggle.is-inviting {
+  animation: askToggleInvite 2.4s ease-in-out 0.35s infinite;
+}
+
+html.theme-light .ask-toggle.is-inviting {
+  box-shadow:
+    0 18px 38px -20px rgba(60, 45, 30, 0.45),
+    0 0 0 4px var(--accent-soft),
+    inset 0 1px 0 var(--glass-highlight);
+  animation: none;
+}
+
+.ask-toggle.is-inviting .ask-toggle-mark {
+  animation: askMarkInvite 2.4s ease-in-out 0.35s infinite;
+}
+
+@keyframes askMarkInvite {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(7deg) scale(1.06);
+  }
 }
 
 .ask-toggle.is-open .ask-toggle-mark {
@@ -5317,6 +5645,28 @@ html.theme-light .ask-panel {
     font-size: 0.59rem;
   }
 
+  .ask-invite {
+    right: 2px;
+    bottom: calc(100% + 52px);
+    max-width: calc(100vw - 28px);
+    padding-left: 14px;
+  }
+
+  .ask-invite-title {
+    font-size: 1.36rem;
+  }
+
+  .ask-invite-sub {
+    font-size: 0.74rem;
+  }
+
+  .ask-invite-cursor {
+    right: 68px;
+    bottom: -47px;
+    width: 38px;
+    height: 55px;
+  }
+
   .ask-empty {
     padding: 22px 18px 8px;
   }
@@ -5558,30 +5908,72 @@ html.theme-light .ask-panel {
 }
 
 .ember-cursor-ring {
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--text) 34%, transparent);
-  background: color-mix(in srgb, var(--text) 2%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 26%, transparent);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 10%, transparent);
   transition: opacity 0.25s var(--ease), border-color 0.22s var(--ease),
     background-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
 }
 
 .ember-cursor-ring.is-hover {
-  border-color: color-mix(in srgb, var(--accent) 85%, transparent);
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
-  box-shadow: 0 0 24px -4px var(--accent-ring);
+  border-color: color-mix(in srgb, var(--accent) 58%, transparent);
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  box-shadow: 0 0 18px -7px var(--accent-ring);
 }
 
-.ember-cursor-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow:
-    0 0 8px var(--accent),
-    0 0 20px var(--accent-ring);
+.ember-cursor-arrow {
+  width: 27px;
+  height: 41px;
+  margin-left: -11px;
+  margin-top: -36px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+  transition: opacity 0.25s var(--ease), filter 0.22s var(--ease);
+}
+
+html.theme-light .ember-cursor-arrow {
+  filter: drop-shadow(0 3px 6px rgba(60, 45, 30, 0.28));
+}
+
+.ember-cursor-arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 39% 90%;
+  transition: transform 0.2s var(--ease);
+}
+
+.ember-cursor-arrow path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ember-cursor-arrow .ember-arrow-halo {
+  stroke: var(--bg);
+  stroke-width: 4.2;
+  opacity: 0.78;
+}
+
+.ember-cursor-arrow .ember-arrow-line {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.ember-cursor-arrow.is-hover svg {
+  transform: scale(1.1) rotate(-3deg);
+}
+
+.ember-cursor-arrow.is-hover .ember-arrow-line {
+  stroke-width: 2.35;
+  filter: drop-shadow(0 0 4px var(--accent-ring));
+}
+
+.ember-cursor-arrow.is-pressed svg {
+  transform: scale(0.88) rotate(2deg);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

@@ -24,7 +24,7 @@ function parseColor(value, fallback) {
 
 export default function EmberCursor({ enabled = true }) {
   const ringRef = useRef(null);
-  const dotRef = useRef(null);
+  const arrowRef = useRef(null);
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -35,9 +35,9 @@ export default function EmberCursor({ enabled = true }) {
 
     const root = document.documentElement;
     const ring = ringRef.current;
-    const dot = dotRef.current;
+    const arrow = arrowRef.current;
     const canvas = canvasRef.current;
-    if (!ring || !dot || !canvas) return undefined;
+    if (!ring || !arrow || !canvas) return undefined;
     const ctx = canvas.getContext("2d");
     if (!ctx) return undefined;
 
@@ -50,7 +50,7 @@ export default function EmberCursor({ enabled = true }) {
     let accent = light ? [204, 68, 41] : [224, 79, 51];
 
     const pointer = { x: width / 2, y: height / 2, active: false };
-    const dotPos = { x: pointer.x, y: pointer.y };
+    const arrowPos = { x: pointer.x, y: pointer.y };
     const ringPos = { x: pointer.x, y: pointer.y };
     let prevX = pointer.x;
     let prevY = pointer.y;
@@ -103,17 +103,17 @@ export default function EmberCursor({ enabled = true }) {
       rafId = 0;
       if (disposed) return;
 
-      const dotEase = 0.55;
+      const arrowEase = 0.84;
       const ringEase = 0.15;
-      dotPos.x += (pointer.x - dotPos.x) * dotEase;
-      dotPos.y += (pointer.y - dotPos.y) * dotEase;
+      arrowPos.x += (pointer.x - arrowPos.x) * arrowEase;
+      arrowPos.y += (pointer.y - arrowPos.y) * arrowEase;
       ringPos.x += (pointer.x - ringPos.x) * ringEase;
       ringPos.y += (pointer.y - ringPos.y) * ringEase;
 
-      const desiredScale = (hovered ? 1.7 : 1) * (pressed ? 0.78 : 1);
+      const desiredScale = (hovered ? 1.35 : 1) * (pressed ? 0.86 : 1);
       ringScale += (desiredScale - ringScale) * 0.2;
 
-      dot.style.transform = `translate3d(${dotPos.x.toFixed(2)}px, ${dotPos.y.toFixed(2)}px, 0) translate(-50%, -50%)`;
+      arrow.style.transform = `translate3d(${arrowPos.x.toFixed(2)}px, ${arrowPos.y.toFixed(2)}px, 0)`;
       ring.style.transform = `translate3d(${ringPos.x.toFixed(2)}px, ${ringPos.y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${ringScale.toFixed(3)})`;
 
       // Canvas ember trail + click ripples
@@ -170,7 +170,7 @@ export default function EmberCursor({ enabled = true }) {
 
       const moving =
         Math.hypot(pointer.x - ringPos.x, pointer.y - ringPos.y) > 0.12 ||
-        Math.hypot(pointer.x - dotPos.x, pointer.y - dotPos.y) > 0.12 ||
+        Math.hypot(pointer.x - arrowPos.x, pointer.y - arrowPos.y) > 0.12 ||
         Math.abs(desiredScale - ringScale) > 0.003;
 
       if (moving || particles.length || ripples.length) {
@@ -192,8 +192,8 @@ export default function EmberCursor({ enabled = true }) {
       pointer.y = e.clientY;
       if (!pointer.active) {
         pointer.active = true;
-        dotPos.x = pointer.x;
-        dotPos.y = pointer.y;
+        arrowPos.x = pointer.x;
+        arrowPos.y = pointer.y;
         ringPos.x = pointer.x;
         ringPos.y = pointer.y;
         root.classList.add("ember-cursor-active");
@@ -216,11 +216,13 @@ export default function EmberCursor({ enabled = true }) {
       const target = e.target instanceof Element ? e.target : null;
       hovered = Boolean(target && target.closest(INTERACTIVE_SELECTOR));
       ring.classList.toggle("is-hover", hovered);
+      arrow.classList.toggle("is-hover", hovered);
       ensureLoop();
     };
 
     const onDown = (e) => {
       pressed = true;
+      arrow.classList.add("is-pressed");
       ripples.push({ x: e.clientX, y: e.clientY, age: 0, life: 620 });
       for (let i = 0; i < 4; i += 1) {
         spawnEmber(e.clientX, e.clientY, 0, 0, 0.9);
@@ -230,6 +232,7 @@ export default function EmberCursor({ enabled = true }) {
 
     const onUp = () => {
       pressed = false;
+      arrow.classList.remove("is-pressed");
       ensureLoop();
     };
 
@@ -239,6 +242,7 @@ export default function EmberCursor({ enabled = true }) {
       hovered = false;
       pressed = false;
       ring.classList.remove("is-hover");
+      arrow.classList.remove("is-hover", "is-pressed");
     };
 
     const onEnterWindow = () => {
@@ -288,7 +292,18 @@ export default function EmberCursor({ enabled = true }) {
     <>
       <canvas ref={canvasRef} className="ember-trail" aria-hidden="true" />
       <div ref={ringRef} className="ember-cursor ember-cursor-ring" aria-hidden="true" />
-      <div ref={dotRef} className="ember-cursor ember-cursor-dot" aria-hidden="true" />
+      <div ref={arrowRef} className="ember-cursor ember-cursor-arrow" aria-hidden="true">
+        <svg viewBox="0 0 70 106" focusable="false">
+          <path
+            className="ember-arrow-halo"
+            d="M12 27C9 20 18 12 29 9C43 5 58 10 63 23C67 34 60 45 49 48C40 51 27 51 25 43C24 36 34 32 42 37C49 42 49 53 53 64C57 75 50 85 40 90C35 92 31 94 27 95M29 72C28 80 27 88 27 95C38 94 49 97 59 102"
+          />
+          <path
+            className="ember-arrow-line"
+            d="M12 27C9 20 18 12 29 9C43 5 58 10 63 23C67 34 60 45 49 48C40 51 27 51 25 43C24 36 34 32 42 37C49 42 49 53 53 64C57 75 50 85 40 90C35 92 31 94 27 95M29 72C28 80 27 88 27 95C38 94 49 97 59 102"
+          />
+        </svg>
+      </div>
     </>
   );
 }

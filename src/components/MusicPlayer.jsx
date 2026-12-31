@@ -189,6 +189,7 @@ export default function MusicPlayer() {
     const collapse = () => {
       setPromptVisible(false);
       setPromptDone(true);
+      window.dispatchEvent(new Event("portfolio:music-prompt-done"));
     };
 
     const timer = window.setTimeout(collapse, PROMPT_AUTO_COLLAPSE_MS);
@@ -248,12 +249,14 @@ export default function MusicPlayer() {
   const handlePromptPlay = () => {
     setPromptVisible(false);
     setPromptDone(true);
+    window.dispatchEvent(new Event("portfolio:music-prompt-done"));
     playIndex(trackIndexRef.current);
   };
 
   const dismissPrompt = () => {
     setPromptVisible(false);
     setPromptDone(true);
+    window.dispatchEvent(new Event("portfolio:music-prompt-done"));
   };
 
   const selectTrack = (index) => {
