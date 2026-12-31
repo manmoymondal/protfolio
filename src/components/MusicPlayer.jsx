@@ -294,12 +294,18 @@ export default function MusicPlayer() {
           aria-label="Music suggestion"
           aria-live="polite"
         >
-          <span className="sound-prompt-orb" aria-hidden="true" />
-          <span className="sound-prompt-grooves" aria-hidden="true" />
-          <span className="sound-prompt-sheen" aria-hidden="true" />
-
           <div className="sound-prompt-head">
-            <span className="label sound-prompt-label">Soundtrack · Optional</span>
+            <span className="label sound-prompt-label">
+              <svg
+                className="sound-prompt-spark"
+                viewBox="0 0 14 14"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M7 0.8C7.5 4 8.8 5.4 12.2 6.4C8.8 7 7.5 8.4 7 12C6.5 8.4 5.2 7 1.8 6.4C5.2 5.4 6.5 4 7 0.8Z" />
+              </svg>
+              Soundtrack · Optional
+            </span>
             <button
               type="button"
               className="sound-prompt-close"
@@ -327,7 +333,22 @@ export default function MusicPlayer() {
             </span>
             <div className="sound-prompt-copy-wrap">
               <p className="sound-prompt-title">
-                A quiet score <em>for the scroll.</em>
+                <span className="sound-prompt-title-top">A quiet score</span>
+                <em>
+                  for the scroll.
+                  <svg
+                    className="sound-prompt-underline"
+                    viewBox="0 0 100 12"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      pathLength="1"
+                      d="M2 7C22 2.5 46 9.5 68 5.5C80 3 90 4.5 98 3.5"
+                    />
+                  </svg>
+                </em>
               </p>
               <p className="sound-prompt-copy">
                 Three instrumental pieces. It only plays if you ask.

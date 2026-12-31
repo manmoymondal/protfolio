@@ -2944,7 +2944,7 @@ html.theme-light .stack-groq-icon {
 }
 
 .sound-disc--prompt {
-  --disc-size: 68px;
+  --disc-size: 64px;
   animation-duration: 24s;
   animation-delay: 0.95s;
   animation-play-state: running;
@@ -2995,27 +2995,36 @@ html.theme-light .stack-groq-icon {
 
 @keyframes promptOrb {
   from {
-    opacity: 0.38;
-    transform: scale(0.94);
+    opacity: 0.35;
+    transform: scale(0.9);
   }
   to {
-    opacity: 0.66;
+    opacity: 0.62;
     transform: scale(1.12);
   }
 }
 
-@keyframes promptGrooves {
+@keyframes promptOrbit {
   to {
     transform: rotate(360deg);
   }
 }
 
-@keyframes promptSheen {
-  0% {
-    transform: translateX(-130%);
-  }
+@keyframes promptSparkTwinkle {
+  0%,
   100% {
-    transform: translateX(130%);
+    transform: scale(0.82) rotate(0deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.14) rotate(28deg);
+    opacity: 1;
+  }
+}
+
+@keyframes promptUnderline {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -3126,90 +3135,42 @@ html.theme-light .stack-groq-icon {
   left: 18px;
   bottom: 18px;
   z-index: 62;
-  width: min(342px, calc(100vw - 36px));
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  background: linear-gradient(165deg, var(--glass-bg-strong), var(--glass-bg));
-  -webkit-backdrop-filter: blur(28px) saturate(185%);
-  backdrop-filter: blur(28px) saturate(185%);
-  box-shadow:
-    var(--shadow),
-    inset 0 1px 0 var(--glass-highlight),
-    0 0 0 1px rgba(0, 0, 0, 0.14),
-    0 24px 60px -34px var(--accent-ring);
-  overflow: hidden;
-  transform-origin: 50px 88px;
-  animation: promptBloom 0.92s cubic-bezier(0.16, 1, 0.3, 1) both;
+  width: min(356px, calc(100vw - 36px));
+  padding: 1px 0 1px 18px;
+  color: var(--text);
+  transform-origin: 48px 86px;
+  animation: promptBloom 0.86s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .sound-prompt::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 16px;
-  right: 16px;
-  height: 1px;
-  background: linear-gradient(90deg, var(--accent), transparent 74%);
-  opacity: 0.85;
-  transform-origin: left center;
-  animation: promptLineIn 0.9s var(--ease) both 0.24s;
-  pointer-events: none;
-}
-
-.sound-prompt-orb {
-  position: absolute;
-  right: -36px;
-  top: -44px;
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--accent-ring), transparent 68%);
-  opacity: 0.55;
-  filter: blur(6px);
-  pointer-events: none;
-  animation: promptOrb 5.4s ease-in-out infinite alternate;
-}
-
-.sound-prompt-grooves {
-  position: absolute;
-  right: -58px;
-  top: -68px;
-  width: 210px;
-  height: 210px;
-  border-radius: 50%;
-  background:
-    repeating-radial-gradient(
-      circle at 50% 50%,
-      transparent 0 5px,
-      var(--rule) 5.5px 6px
-    ),
-    conic-gradient(
-      from 0deg,
-      transparent 0 14%,
-      var(--accent-soft) 24%,
-      transparent 38% 66%,
-      rgba(255, 255, 255, 0.07) 78%,
-      transparent 90%
-    );
-  opacity: 0.7;
-  -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%);
-  mask-image: radial-gradient(circle, #000 30%, transparent 70%);
-  animation: promptGrooves 36s linear infinite;
-  pointer-events: none;
-}
-
-.sound-prompt-sheen {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
   background: linear-gradient(
-    108deg,
-    transparent 28%,
-    var(--glass-highlight) 46%,
-    transparent 66%
+    180deg,
+    var(--accent) 0 22%,
+    var(--rule-strong) 22% 100%
   );
-  transform: translateX(-130%);
-  animation: promptSheen 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
+  transform-origin: center top;
+  animation: promptLineIn 0.72s var(--ease) 0.16s both;
+  pointer-events: none;
+}
+
+.sound-prompt::after {
+  content: "";
+  position: absolute;
+  inset: -48px -44px -44px -46px;
+  z-index: -1;
+  background: radial-gradient(
+    120% 118% at 46% 48%,
+    var(--bg) 0 72%,
+    color-mix(in srgb, var(--bg) 90%, transparent) 87%,
+    transparent 100%
+  );
+  filter: blur(7px);
   pointer-events: none;
 }
 
@@ -3219,56 +3180,62 @@ html.theme-light .stack-groq-icon {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 14px 0 16px;
+  padding: 0 0 11px;
   animation: soundChildIn 0.5s var(--ease) both 0.14s;
 }
 
 .sound-prompt-label {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: var(--muted);
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.57rem;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-.sound-prompt-label::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
-  animation: promptLabelPulse 2.4s ease-in-out infinite;
+.sound-prompt-spark {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  fill: var(--accent);
+  transform-origin: center;
+  animation: promptSparkTwinkle 2.7s ease-in-out 0.45s infinite;
 }
 
 .sound-prompt-close {
-  width: 26px;
-  height: 26px;
-  margin-right: -2px;
+  width: 28px;
+  height: 28px;
+  margin-right: -3px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: var(--muted);
+  color: var(--text);
+  opacity: 0.6;
   transition: color 0.2s var(--ease), background-color 0.2s var(--ease),
-    transform 0.3s var(--ease);
+    opacity 0.2s var(--ease), transform 0.3s var(--ease);
 }
 
 .sound-prompt-close:hover {
-  color: var(--text);
-  background: var(--glass-hover);
+  color: var(--accent);
+  background: var(--accent-soft);
+  opacity: 1;
   transform: rotate(90deg);
 }
 
 .sound-prompt-close svg {
-  width: 11px;
-  height: 11px;
+  width: 13px;
+  height: 13px;
 }
 
 .sound-prompt-body {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 13px 16px 14px;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 2px 0 13px;
   animation: promptBodyIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both 0.2s;
 }
 
@@ -3277,59 +3244,103 @@ html.theme-light .stack-groq-icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
+  margin-top: 3px;
   animation: promptDiscDrop 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) both 0.18s;
 }
 
 .sound-prompt-deck::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -7px;
   border-radius: 50%;
-  border: 1px solid var(--accent);
-  opacity: 0;
-  animation: promptPing 3.6s var(--ease) 1.3s infinite;
+  border: 1px dashed color-mix(in srgb, var(--accent) 42%, transparent);
+  animation: promptOrbit 28s linear infinite;
   pointer-events: none;
+}
+
+.sound-prompt-deck::after {
+  content: "";
+  position: absolute;
+  inset: -22px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-ring), transparent 68%);
+  filter: blur(8px);
+  animation: promptOrb 5.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.sound-prompt-deck .sound-disc {
+  position: relative;
+  z-index: 1;
 }
 
 .sound-prompt-copy-wrap {
   min-width: 0;
   flex: 1;
+  padding-top: 1px;
 }
 
 .sound-prompt-title {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(1.35rem, 2.2vw, 1.56rem);
-  line-height: 1.06;
-  letter-spacing: -0.012em;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.018em;
   color: var(--text);
   animation: promptTitleIn 0.78s cubic-bezier(0.16, 1, 0.3, 1) both 0.3s;
 }
 
+.sound-prompt-title-top {
+  display: block;
+}
+
 .sound-prompt-title em {
+  position: relative;
   display: inline-block;
   font-style: italic;
   color: var(--accent);
-  animation: promptEmIn 0.72s cubic-bezier(0.16, 1, 0.3, 1) both 0.58s;
+  animation: promptEmIn 0.72s cubic-bezier(0.16, 1, 0.3, 1) both 0.5s;
+}
+
+.sound-prompt-underline {
+  position: absolute;
+  left: -1%;
+  bottom: -0.28em;
+  width: 102%;
+  height: 0.32em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sound-prompt-underline path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: promptUnderline 0.68s var(--ease) 0.6s forwards;
 }
 
 .sound-prompt-copy {
   max-width: 29ch;
-  margin-top: 7px;
-  font-size: 0.72rem;
-  line-height: 1.55;
+  margin-top: 9px;
+  font-size: 0.74rem;
+  line-height: 1.5;
   color: var(--muted);
-  animation: soundChildIn 0.55s var(--ease) both 0.48s;
+  animation: soundChildIn 0.55s var(--ease) both 0.46s;
 }
 
 .sound-prompt-wave {
   display: flex;
   align-items: center;
-  gap: 2.5px;
-  height: 21px;
-  margin-top: 9px;
+  gap: 2px;
+  height: 19px;
+  margin-top: 10px;
   animation: promptWaveReveal 0.72s cubic-bezier(0.16, 1, 0.3, 1) both 0.56s;
 }
 
@@ -3348,14 +3359,14 @@ html.theme-light .stack-groq-icon {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 16px 16px;
-  animation: soundChildIn 0.55s var(--ease) both 0.62s;
+  gap: 14px;
+  padding: 0 0 4px;
+  animation: soundChildIn 0.55s var(--ease) both 0.58s;
 }
 
 .sound-prompt-play {
   height: 38px;
-  padding: 0 16px 0 7px;
+  padding: 0 16px 0 6px;
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -4546,20 +4557,27 @@ html.theme-light .command-palette {
   .sound-prompt {
     left: 12px;
     bottom: 112px;
-    width: min(342px, calc(100vw - 24px));
+    width: min(348px, calc(100vw - 24px));
+    padding-left: 16px;
+    transform-origin: 44px 84px;
   }
 
   .sound-disc--prompt {
-    --disc-size: 60px;
+    --disc-size: 56px;
   }
 
   .sound-prompt-deck {
-    width: 60px;
-    height: 60px;
+    width: 56px;
+    height: 56px;
+    margin-top: 2px;
   }
 
-  .sound-prompt {
-    transform-origin: 46px 82px;
+  .sound-prompt-title {
+    font-size: 1.36rem;
+  }
+
+  .sound-prompt-copy {
+    font-size: 0.72rem;
   }
 
   .hud {
@@ -5908,72 +5926,30 @@ html.theme-light .ask-panel {
 }
 
 .ember-cursor-ring {
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--text) 26%, transparent);
-  background: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 34%, transparent);
+  background: color-mix(in srgb, var(--text) 2%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 14%, transparent);
   transition: opacity 0.25s var(--ease), border-color 0.22s var(--ease),
     background-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
 }
 
 .ember-cursor-ring.is-hover {
-  border-color: color-mix(in srgb, var(--accent) 58%, transparent);
-  background: color-mix(in srgb, var(--accent) 4%, transparent);
-  box-shadow: 0 0 18px -7px var(--accent-ring);
+  border-color: color-mix(in srgb, var(--accent) 85%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  box-shadow: 0 0 24px -4px var(--accent-ring);
 }
 
-.ember-cursor-arrow {
-  width: 27px;
-  height: 41px;
-  margin-left: -11px;
-  margin-top: -36px;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
-  transition: opacity 0.25s var(--ease), filter 0.22s var(--ease);
-}
-
-html.theme-light .ember-cursor-arrow {
-  filter: drop-shadow(0 3px 6px rgba(60, 45, 30, 0.28));
-}
-
-.ember-cursor-arrow svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: 39% 90%;
-  transition: transform 0.2s var(--ease);
-}
-
-.ember-cursor-arrow path {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.ember-cursor-arrow .ember-arrow-halo {
-  stroke: var(--bg);
-  stroke-width: 4.2;
-  opacity: 0.78;
-}
-
-.ember-cursor-arrow .ember-arrow-line {
-  stroke: var(--accent);
-  stroke-width: 2.2;
-}
-
-.ember-cursor-arrow.is-hover svg {
-  transform: scale(1.1) rotate(-3deg);
-}
-
-.ember-cursor-arrow.is-hover .ember-arrow-line {
-  stroke-width: 2.35;
-  filter: drop-shadow(0 0 4px var(--accent-ring));
-}
-
-.ember-cursor-arrow.is-pressed svg {
-  transform: scale(0.88) rotate(2deg);
+.ember-cursor-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 8px var(--accent),
+    0 0 20px var(--accent-ring);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
