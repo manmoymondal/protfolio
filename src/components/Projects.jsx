@@ -75,6 +75,32 @@ export default function Projects() {
   const active = liveProjects[activeIndex] ?? projects[activeIndex];
   const sync = liveSyncInfo(status, syncedAt);
 
+  const handlePlatePointerMove = (event) => {
+    if (event.pointerType === "touch") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+    event.currentTarget.style.setProperty("--plate-x", `${(x * 100).toFixed(1)}%`);
+    event.currentTarget.style.setProperty("--plate-y", `${(y * 100).toFixed(1)}%`);
+    event.currentTarget.style.setProperty(
+      "--plate-tx",
+      `${((x - 0.5) * -10).toFixed(2)}px`
+    );
+    event.currentTarget.style.setProperty(
+      "--plate-ty",
+      `${((y - 0.5) * -8).toFixed(2)}px`
+    );
+  };
+
+  const handlePlatePointerLeave = (event) => {
+    const el = event.currentTarget;
+    el.style.setProperty("--plate-x", "50%");
+    el.style.setProperty("--plate-y", "50%");
+    el.style.setProperty("--plate-tx", "0px");
+    el.style.setProperty("--plate-ty", "0px");
+  };
+
   return (
     <section id="projects" className="section" data-section="projects">
       <div className="editorial-section-head" data-reveal>
@@ -151,7 +177,11 @@ export default function Projects() {
               rel="noopener noreferrer"
               aria-label={`Open ${active.title} on GitHub`}
             >
-              <span className="plate-media">
+              <span
+                className="plate-media"
+                onPointerMove={handlePlatePointerMove}
+                onPointerLeave={handlePlatePointerLeave}
+              >
                 <img
                   className="plate-image"
                   src={active.image}

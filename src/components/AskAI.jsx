@@ -8,6 +8,42 @@ const SUGGESTIONS = [
   "Is Manmoy open to freelance?",
 ];
 
+const ASK_STORAGE_KEY = "manmoy_ask_chat_v1";
+
+function loadStoredMessages() {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.sessionStorage.getItem(ASK_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (message) =>
+          message &&
+          (message.role === "user" || message.role === "assistant") &&
+          typeof message.content === "string"
+      )
+      .slice(-24)
+      .map((message) =>
+        message.role === "user"
+          ? { role: "user", content: message.content }
+          : {
+              ...message,
+              streaming: false,
+              fallback: Boolean(message.fallback),
+              interrupted: Boolean(message.interrupted),
+              error: Boolean(message.error),
+              sources: Array.isArray(message.sources) ? message.sources : [],
+              actions: Array.isArray(message.actions) ? message.actions : [],
+              followUps: Array.isArray(message.followUps) ? message.followUps : [],
+            }
+      );
+  } catch {
+    return [];
+  }
+}
+
 const MOBILE_QUERY = "(max-width: 640px)";
 const FLOATING_MAX_HEIGHT = 1120;
 const FLOATING_MIN_HEIGHT = 620;
@@ -74,8 +110,9 @@ function useIsMobile() {
 
 export default function AskAI({ isOpen, onOpen, onClose }) {
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(loadStoredMessages);
   const [loading, setLoading] = useState(false);
+  const [copiedIndex, setCopiedIndex] = useState(-1);
   const [floatingHeight, setFloatingHeight] = useState(null);
   const isMobile = useIsMobile();
 
@@ -91,6 +128,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
   const pendingRef = useRef("");
   const doneInfoRef = useRef(null);
   const pumpRef = useRef(null);
+  const copyTimerRef = useRef(null);
 
   // Floating window at every viewport width: start at a comfortable medium
   // height and grow with the conversation, capping at the viewport or 760px.
@@ -187,14 +225,32 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, loading, isOpen]);
 
-  // Abort any in-flight request and clear the reveal timer on unmount.
+  // Abort any in-flight request and clear timers on unmount.
   useEffect(
     () => () => {
       if (abortRef.current) abortRef.current.abort();
       if (pumpRef.current) clearInterval(pumpRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     },
     []
   );
+
+  // Keep the conversation across reloads within this browser tab.
+  useEffect(() => {
+    if (messages.some((message) => message.streaming)) return;
+    try {
+      if (messages.length > 0) {
+        window.sessionStorage.setItem(
+          ASK_STORAGE_KEY,
+          JSON.stringify(messages.slice(-24))
+        );
+      } else {
+        window.sessionStorage.removeItem(ASK_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage failures; the chat still works for this page view.
+    }
+  }, [messages]);
 
   const stopPump = () => {
     if (pumpRef.current) {
@@ -266,7 +322,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     applyDone(info);
   };
 
-  const ask = async (rawQuestion) => {
+  const ask = async (rawQuestion, baseMessages = messages) => {
     const question = String(rawQuestion ?? input).trim();
     const stillStreaming = messages.some((message) => message.streaming);
     if (!question || loading || stillStreaming) return;
@@ -274,8 +330,9 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     stopPump();
     pendingRef.current = "";
     doneInfoRef.current = null;
+    setCopiedIndex(-1);
 
-    const history = [...messages, { role: "user", content: question }];
+    const history = [...baseMessages, { role: "user", content: question }];
     setMessages([
       ...history,
       {
@@ -427,6 +484,72 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     ask();
   };
 
+  const copyAnswer = async (text, index) => {
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      try {
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.top = "0";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.focus();
+        field.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(field);
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied) return;
+    setCopiedIndex(index);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopiedIndex(-1), 1800);
+  };
+
+  const retryLast = () => {
+    let lastUserIndex = -1;
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+      if (messages[i].role === "user") {
+        lastUserIndex = i;
+        break;
+      }
+    }
+    if (lastUserIndex < 0) return;
+    ask(messages[lastUserIndex].content, messages.slice(0, lastUserIndex));
+  };
+
+  const startNewChat = () => {
+    if (abortRef.current) abortRef.current.abort();
+    stopPump();
+    pendingRef.current = "";
+    doneInfoRef.current = null;
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = null;
+    setMessages([]);
+    setInput("");
+    setLoading(false);
+    setCopiedIndex(-1);
+    try {
+      window.sessionStorage.removeItem(ASK_STORAGE_KEY);
+    } catch {
+      // Ignore storage failures.
+    }
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
   const scrollToHash = (href) => {
     const target = document.getElementById(href.slice(1));
     if (!target) return;
@@ -498,23 +621,35 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
           >
             <div className="ask-head" ref={headRef}>
               <span className="label">Ask about Manmoy</span>
-              <button
-                type="button"
-                className="ask-close"
-                onClick={onClose}
-                aria-label="Close assistant"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  aria-hidden="true"
+              <div className="ask-head-actions">
+                {messages.length > 0 && (
+                  <button
+                    type="button"
+                    className="ask-new"
+                    onClick={startNewChat}
+                    aria-label="Start a new chat"
+                  >
+                    New chat
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="ask-close"
+                  onClick={onClose}
+                  aria-label="Close assistant"
                 >
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
             </div>
 
             {messages.length > 0 ? (
@@ -624,6 +759,69 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
                                 </button>
                               ))}
                             </div>
+                          </div>
+                        )}
+                      {isLatestAssistant &&
+                        !message.streaming &&
+                        (message.error || message.content) && (
+                          <div className="ask-msg-tools">
+                            {message.error ? (
+                              <button
+                                type="button"
+                                className="ask-tool"
+                                onClick={retryLast}
+                                disabled={busy}
+                              >
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M4 4v6h6" />
+                                  <path d="M20 20v-6h-6" />
+                                  <path d="M5.5 9a7 7 0 0 1 11.7-2.6L20 9M18.5 15a7 7 0 0 1-11.7 2.6L4 15" />
+                                </svg>
+                                Retry
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                className={`ask-tool${copiedIndex === index ? " is-copied" : ""}`}
+                                onClick={() => copyAnswer(message.content, index)}
+                              >
+                                {copiedIndex === index ? (
+                                  <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                  >
+                                    <path d="m5 12.5 4.5 4.5L19 7.5" />
+                                  </svg>
+                                ) : (
+                                  <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                  >
+                                    <rect x="9" y="9" width="11" height="11" rx="2" />
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                  </svg>
+                                )}
+                                {copiedIndex === index ? "Copied" : "Copy answer"}
+                              </button>
+                            )}
                           </div>
                         )}
                     </div>

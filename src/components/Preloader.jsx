@@ -430,12 +430,17 @@ export default function Preloader() {
         <span>Manmoy Mondal — Portfolio</span>
         <span className="preloader-status">
           <span className="preloader-dot" />
-          <span>Loading</span>
+          <span>{progress >= 100 ? "Ready" : "Loading"}</span>
           <span className="preloader-percent">
             0x{Math.round((progress / 100) * 255).toString(16).toUpperCase().padStart(2, "0")}
           </span>
         </span>
       </div>
+
+      <span
+        className="preloader-progress"
+        style={{ transform: `scaleX(${progress / 100})` }}
+      />
 
       <div className="preloader-center">
         <div className="preloader-stage">
