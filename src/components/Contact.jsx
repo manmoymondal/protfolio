@@ -1,4 +1,5 @@
 import { EMAIL } from "../data/projects";
+import { NAME_RIBBONS, UNDERLINE_RIBBON } from "../data/signature";
 import { MailIcon } from "./LinkIcons";
 
 const YEAR = new Date().getFullYear();
@@ -31,6 +32,24 @@ export default function Contact() {
           <span>{EMAIL}</span>
           <span className="email-action-arrow" aria-hidden="true">↗</span>
         </a>
+      </div>
+
+      <div
+        className="contact-signoff"
+        data-reveal
+        style={{ "--reveal-delay": "180ms" }}
+      >
+        <svg
+          className="contact-signature"
+          viewBox="30 20 8150 1320"
+          role="img"
+          aria-label="Manmoy — handwritten signature"
+        >
+          {NAME_RIBBONS.map((d, index) => (
+            <path key={`signature-${index}`} d={d} />
+          ))}
+          <path className="contact-signature-swash" d={UNDERLINE_RIBBON} />
+        </svg>
       </div>
 
       <div className="colophon">

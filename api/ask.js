@@ -879,6 +879,7 @@ function buildFollowUps(modelFollowUps, usedChunks, question) {
 
 function buildActions(usedChunks) {
   const actions = [];
+  const ids = new Set(usedChunks.map((chunk) => chunk.id));
   const project = usedChunks
     .map((chunk) => PROJECT_BY_CHUNK_ID.get(chunk.id))
     .find(Boolean);
@@ -889,15 +890,17 @@ function buildActions(usedChunks) {
       external: false,
     });
   }
-  if (usedChunks.length > 0) {
+  if (ids.has("contact") || ids.has("activity")) {
     actions.push({ label: "GitHub", href: GITHUB, external: true });
   }
-  actions.push({
-    label: "Email Manmoy",
-    href: `mailto:${EMAIL}`,
-    external: false,
-  });
-  return actions.slice(0, 3);
+  if (ids.has("contact") || ids.has("availability")) {
+    actions.push({
+      label: "Email Manmoy",
+      href: `mailto:${EMAIL}`,
+      external: false,
+    });
+  }
+  return actions.slice(0, 2);
 }
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";

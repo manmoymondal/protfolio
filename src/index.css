@@ -1885,6 +1885,54 @@ html.theme-light .stack-groq-icon {
   }
 }
 
+@keyframes plateMediaIn {
+  from {
+    opacity: 0.35;
+    transform: scale(1.012);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes plateRuleSlide {
+  0% {
+    opacity: 0.9;
+    transform: scaleX(0);
+  }
+  65% {
+    opacity: 0.7;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes plateFlowIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes plateBodyIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .plate-head {
   display: flex;
   justify-content: space-between;
@@ -1919,6 +1967,7 @@ html.theme-light .stack-groq-icon {
   overflow: hidden;
   border-bottom: 1px solid var(--rule);
   background: #111110;
+  animation: plateMediaIn 0.46s var(--ease) both;
 }
 
 .plate-media::before {
@@ -1986,13 +2035,34 @@ html.theme-light .stack-groq-icon {
   .plate-media::before {
     display: none;
   }
+
+  .plate-media,
+  .plate-flow,
+  .plate-frame-foot,
+  .plate-body,
+  .plate-switch-rule {
+    animation: none;
+  }
 }
 
 .plate-frame-inner {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 13px 16px 15px;
+}
+
+.plate-switch-rule {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 1px;
+  background: var(--accent);
+  transform-origin: left center;
+  pointer-events: none;
+  animation: plateRuleSlide 0.62s var(--ease) both;
 }
 
 .plate-flow {
@@ -2002,6 +2072,7 @@ html.theme-light .stack-groq-icon {
   gap: 4px 0;
   padding: 0 0 10px;
   border-bottom: 1px solid var(--rule);
+  animation: plateFlowIn 0.42s var(--ease) 0.04s both;
 }
 
 .plate-flow-step {
@@ -2031,6 +2102,7 @@ html.theme-light .stack-groq-icon {
   justify-content: space-between;
   align-items: flex-end;
   gap: 12px;
+  animation: plateFlowIn 0.42s var(--ease) 0.08s both;
 }
 
 .plate-name {
@@ -2065,6 +2137,7 @@ html.theme-light .stack-groq-icon {
   flex-direction: column;
   gap: 10px;
   padding: 16px;
+  animation: plateBodyIn 0.42s var(--ease) both;
 }
 
 .plate-summary {
@@ -2072,6 +2145,8 @@ html.theme-light .stack-groq-icon {
   line-height: 1.66;
   color: var(--muted);
 }
+
+
 
 .plate-repo-meta {
   display: grid;
@@ -2597,6 +2672,29 @@ html.theme-light .stack-groq-icon {
   transform: translateY(2px);
 }
 
+.contact-signoff {
+  display: flex;
+  justify-content: flex-end;
+  padding: 22px 0 0;
+}
+
+.contact-signature {
+  display: block;
+  width: clamp(164px, 21vw, 224px);
+  height: auto;
+  color: var(--text);
+  opacity: 0.86;
+  overflow: visible;
+}
+
+.contact-signature path {
+  fill: currentColor;
+}
+
+.contact-signature .contact-signature-swash {
+  fill: var(--accent);
+}
+
 .colophon {
   display: flex;
   justify-content: space-between;
@@ -2981,6 +3079,22 @@ html.theme-light .stack-groq-icon {
     opacity: 1;
     transform: none;
     clip-path: circle(560px at 50px 88px);
+  }
+}
+
+.sound-prompt.is-leaving {
+  animation: promptExit 0.32s cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+
+@keyframes promptExit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
   }
 }
 
@@ -4699,6 +4813,21 @@ html.theme-light .command-palette {
   }
 }
 
+.ask-invite.is-leaving {
+  animation: askInviteOut 0.32s var(--ease) both;
+}
+
+@keyframes askInviteOut {
+  from {
+    opacity: 1;
+    transform: rotate(-1.25deg);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) rotate(-1.25deg) scale(0.97);
+  }
+}
+
 @keyframes askInviteRule {
   from {
     transform: scaleY(0);
@@ -5818,12 +5947,16 @@ html.theme-light .ask-panel {
 }
 
 .case-study-link {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
   font-family: var(--font-mono);
   font-size: 0.64rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent);
-  border-bottom: 1px solid transparent;
+  cursor: pointer;
   transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 

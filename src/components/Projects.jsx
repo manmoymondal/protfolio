@@ -154,7 +154,7 @@ export default function Projects() {
         </div>
 
         <aside className="plate-col" aria-label="Selected project preview plate">
-          <div className="preview-plate" key={active.id}>
+          <div className="preview-plate">
             <div className="plate-head">
               <span className="label">Plate {pad(activeIndex + 1)}</span>
               <span className="plate-head-right">
@@ -179,6 +179,7 @@ export default function Projects() {
             >
               <span
                 className="plate-media"
+                key={`media-${active.id}`}
                 onPointerMove={handlePlatePointerMove}
                 onPointerLeave={handlePlatePointerLeave}
               >
@@ -190,7 +191,8 @@ export default function Projects() {
                   height="600"
                 />
               </span>
-              <span className="plate-frame-inner">
+              <span className="plate-frame-inner" key={`inner-${active.id}`}>
+                <span className="plate-switch-rule" aria-hidden="true" />
                 {active.flow?.length ? (
                   <span className="plate-flow" aria-hidden="true">
                     {active.flow.map((step) => (
@@ -208,7 +210,7 @@ export default function Projects() {
               </span>
             </a>
 
-            <div className="plate-body">
+            <div className="plate-body" key={`body-${active.id}`}>
               <span className="label">Summary</span>
               <p className="plate-summary">{active.description}</p>
 

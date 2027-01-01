@@ -72,11 +72,13 @@ export default function MusicPlayer() {
   const [muted, setMuted] = useState(saved.muted);
   // Shown after every page load / refresh, then dismissed for this session.
   const [promptVisible, setPromptVisible] = useState(false);
+  const [promptLeaving, setPromptLeaving] = useState(false);
   const [promptDone, setPromptDone] = useState(false);
 
   const audioRef = useRef(null);
   const trackIndexRef = useRef(trackIndex);
   const promptShownRef = useRef(false);
+  const promptLeavingRef = useRef(false);
   const wasPlayingBeforeHide = useRef(false);
 
   const track = tracks[trackIndex];
@@ -182,15 +184,18 @@ export default function MusicPlayer() {
     };
   }, [promptDone]);
 
+  const closePrompt = useCallback(() => {
+    if (promptLeavingRef.current) return;
+    promptLeavingRef.current = true;
+    setPromptLeaving(true);
+    window.dispatchEvent(new Event("portfolio:music-prompt-done"));
+  }, []);
+
   // Collapse the suggestion into a compact chip after a few seconds or on scroll.
   useEffect(() => {
     if (!promptVisible) return undefined;
 
-    const collapse = () => {
-      setPromptVisible(false);
-      setPromptDone(true);
-      window.dispatchEvent(new Event("portfolio:music-prompt-done"));
-    };
+    const collapse = () => closePrompt();
 
     const timer = window.setTimeout(collapse, PROMPT_AUTO_COLLAPSE_MS);
     const onScroll = () => {
@@ -204,7 +209,23 @@ export default function MusicPlayer() {
       window.clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [promptVisible]);
+  }, [promptVisible, closePrompt]);
+
+  // Let the liner note finish fading out before swapping to the chip/player.
+  useEffect(() => {
+    if (!promptLeaving) return undefined;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(
+      () => {
+        promptLeavingRef.current = false;
+        setPromptVisible(false);
+        setPromptDone(true);
+        setPromptLeaving(false);
+      },
+      reduce ? 0 : 320
+    );
+    return () => window.clearTimeout(timer);
+  }, [promptLeaving]);
 
   // Pause when the tab is hidden; resume only if it was playing.
   useEffect(() => {
@@ -247,16 +268,12 @@ export default function MusicPlayer() {
   };
 
   const handlePromptPlay = () => {
-    setPromptVisible(false);
-    setPromptDone(true);
-    window.dispatchEvent(new Event("portfolio:music-prompt-done"));
+    closePrompt();
     playIndex(trackIndexRef.current);
   };
 
   const dismissPrompt = () => {
-    setPromptVisible(false);
-    setPromptDone(true);
-    window.dispatchEvent(new Event("portfolio:music-prompt-done"));
+    closePrompt();
   };
 
   const selectTrack = (index) => {
@@ -290,7 +307,7 @@ export default function MusicPlayer() {
 
       {promptVisible ? (
         <aside
-          className="sound-prompt"
+          className={`sound-prompt${promptLeaving ? " is-leaving" : ""}`}
           aria-label="Music suggestion"
           aria-live="polite"
         >

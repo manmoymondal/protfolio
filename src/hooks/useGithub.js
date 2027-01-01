@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { GITHUB_USER } from "../data/projects";
 
 const REPOS_URL = `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=pushed`;
-const CONTRIBUTIONS_URL = `https://github-contributions-api.jogruber.de/v4/${GITHUB_USER}?y=last`;
+const CONTRIBUTIONS_BASE_URL = `https://github-contributions-api.jogruber.de/v4/${GITHUB_USER}`;
 
 const REPOS_CACHE_KEY = "manmoy_portfolio_gh_repos_v1";
-const CONTRIBUTIONS_CACHE_KEY = "manmoy_portfolio_gh_contributions_v1";
+const CONTRIBUTIONS_CACHE_KEY = "manmoy_portfolio_gh_contributions_v2";
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const REPOS_REFRESH_MS = 5 * 60 * 1000;
 const CONTRIBUTIONS_REFRESH_MS = 2 * 60 * 1000;
@@ -78,12 +79,19 @@ async function fetchRepos() {
   return normalizeRepos(list);
 }
 
-function normalizeContributions(payload) {
+function localIsoDate(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function parseContributions(payload) {
   if (!payload || !Array.isArray(payload.contributions)) {
     throw new Error("Unexpected contributions response");
   }
 
-  const days = payload.contributions
+  return payload.contributions
     .filter((day) => day && typeof day.date === "string")
     .map((day) => [
       day.date,
@@ -91,17 +99,10 @@ function normalizeContributions(payload) {
       Math.max(0, Math.min(4, Number(day.level) || 0)),
     ])
     .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-
-  if (!days.length) {
-    throw new Error("Contributions response was empty");
-  }
-
-  const total = days.reduce((sum, day) => sum + day[1], 0);
-  return { days, total };
 }
 
-async function fetchContributions() {
-  const response = await fetch(CONTRIBUTIONS_URL, {
+async function fetchContributionYear(year) {
+  const response = await fetch(`${CONTRIBUTIONS_BASE_URL}?y=${year}`, {
     headers: { Accept: "application/json" },
     cache: "no-store",
   });
@@ -110,7 +111,54 @@ async function fetchContributions() {
     throw new Error(`Contributions request failed (${response.status})`);
   }
 
-  return normalizeContributions(await response.json());
+  const days = parseContributions(await response.json());
+  if (!days.length) {
+    throw new Error("Contributions response was empty");
+  }
+  return days;
+}
+
+// Keep 53 Sunday-first week columns ending in the local current week.
+function trailingYearWindow(days, todayIso) {
+  const [year, month, day] = todayIso.split("-").map(Number);
+  const end = Date.UTC(year, month - 1, day);
+  const weekStart = end - new Date(end).getUTCDay() * DAY_MS;
+  const startIso = new Date(weekStart - 52 * 7 * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+  return days.filter(([date]) => date >= startIso && date <= todayIso);
+}
+
+async function fetchContributions() {
+  const now = new Date();
+  const todayIso = localIsoDate(now);
+  let days = await fetchContributionYear("last");
+
+  // GitHub's "last" window is UTC-based, so just after local midnight on
+  // New Year (or whenever the feed lags) it can stop at yesterday. Pull the
+  // current calendar year as well and merge through the visitor's today.
+  if (days[days.length - 1][0] < todayIso) {
+    try {
+      const yearDays = await fetchContributionYear(String(now.getFullYear()));
+      const byDate = new Map(days.map((entry) => [entry[0], entry]));
+      for (const entry of yearDays) {
+        if (entry[0] <= todayIso) byDate.set(entry[0], entry);
+      }
+      days = [...byDate.values()].sort((a, b) =>
+        a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0
+      );
+    } catch {
+      // Keep the trailing feed if the current-year request is unavailable.
+    }
+  }
+
+  days = trailingYearWindow(days, todayIso);
+  if (!days.length) {
+    throw new Error("Contributions response was empty");
+  }
+
+  const total = days.reduce((sum, day) => sum + day[1], 0);
+  return { days, total };
 }
 
 function useLiveResource(cacheKey, refreshMs, fetcher) {

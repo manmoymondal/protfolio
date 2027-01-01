@@ -121,6 +121,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
   const [loading, setLoading] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState(-1);
   const [inviteVisible, setInviteVisible] = useState(false);
+  const [inviteLeaving, setInviteLeaving] = useState(false);
   const [floatingHeight, setFloatingHeight] = useState(null);
   const isMobile = useIsMobile();
 
@@ -146,6 +147,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     if (isOpen) {
       inviteDismissedRef.current = true;
       setInviteVisible(false);
+      setInviteLeaving(false);
     }
   }, [isOpen]);
 
@@ -290,6 +292,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
           return;
         }
         inviteShownRef.current = true;
+        setInviteLeaving(false);
         setInviteVisible(true);
       }, delay);
     };
@@ -351,7 +354,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
 
     const dismiss = () => {
       inviteDismissedRef.current = true;
-      setInviteVisible(false);
+      setInviteLeaving(true);
     };
     const timer = window.setTimeout(dismiss, INVITE_DURATION_MS);
     const onScroll = () => {
@@ -370,6 +373,20 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
       window.removeEventListener("keydown", onKey);
     };
   }, [inviteVisible]);
+
+  // Let the invitation fade out before removing it from the DOM.
+  useEffect(() => {
+    if (!inviteLeaving) return undefined;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(
+      () => {
+        setInviteVisible(false);
+        setInviteLeaving(false);
+      },
+      reduce ? 0 : 320
+    );
+    return () => window.clearTimeout(timer);
+  }, [inviteLeaving]);
 
   const stopPump = () => {
     if (pumpRef.current) {
@@ -700,7 +717,7 @@ export default function AskAI({ isOpen, onOpen, onClose }) {
     <>
       {showInvite && (
         <aside
-          className="ask-invite"
+          className={`ask-invite${inviteLeaving ? " is-leaving" : ""}`}
           aria-label="Ask AI suggestion"
           aria-live="polite"
         >
